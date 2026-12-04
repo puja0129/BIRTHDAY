@@ -113,21 +113,27 @@
 }
 
 .birthday-collage__card {
-  width: 185px;
+  width: min(225px, 100%);
   background: #ffffff;
   padding: 8px 8px 12px;
   border-radius: 14px;
   box-shadow: 0 10px 26px rgba(45, 26, 20, 0.12);
   transform: rotate(var(--tilt, 0deg));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
 .birthday-collage__card img,
 .birthday-collage__card video {
-  width: 100%;
-  aspect-ratio: 1;
-  object-fit: cover;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 265px;
+  object-fit: contain;
   border-radius: 8px;
   display: block;
+  background: #fff8f5;
 }
 
 .birthday-collage__card p {
@@ -236,4 +242,11 @@
 
 @media (max-width: 600px) {
   .before-leave-card { padding: 1.7rem 1.25rem; }
+  .birthday-collage__card { width: calc(50% - 0.7rem); min-width: 145px; }
+  .birthday-collage__card img,
+  .birthday-collage__card video { max-height: 225px; }
+}
+
+@media (max-width: 390px) {
+  .birthday-collage__card { width: 100%; max-width: 260px; }
 }

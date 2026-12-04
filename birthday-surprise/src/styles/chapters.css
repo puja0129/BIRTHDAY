@@ -244,27 +244,34 @@
 .chapter-photos {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 1rem;
   margin-top: 1.4rem;
 }
 
 .chapter-photo-frame {
-  flex: 1;
-  min-width: 130px;
-  max-width: 200px;
+  flex: 1 1 180px;
+  min-width: 150px;
+  max-width: 240px;
   background: #ffffff;
-  padding: 0.5rem 0.5rem 1.5rem;
+  padding: 0.55rem 0.55rem 1rem;
   border-radius: 10px;
   box-shadow: 0 6px 18px rgba(45, 26, 20, 0.12);
   transform: rotate(var(--rotate, 0deg));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
 .chapter-photo-img {
-  width: 100%;
-  aspect-ratio: 1;
-  object-fit: cover;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 270px;
+  object-fit: contain;
   border-radius: 6px;
   display: block;
+  background: #fff8f5;
 }
 
 .chapter-photo-caption {

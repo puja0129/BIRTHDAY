@@ -7,7 +7,7 @@ import { BIRTHDAY_LETTER, SECTION_COPY } from '../data/content'
 import { useMedia } from '../context/MediaContext'
 import FloatingDecorations from '../components/FloatingDecorations'
 import SectionDropZone from '../components/SectionDropZone'
-import { SafePhoto, SafeVideo } from '../components/SafeMedia'
+import { SafePhoto, SafeVideo, getMediaFitStyle } from '../components/SafeMedia'
 import { NearViewportCanvas } from '../components/DeferredRender'
 import SectionErrorBoundary from '../components/SectionErrorBoundary'
 import '../styles/letter.css'
@@ -180,7 +180,7 @@ export default function LetterSection() {
                           <SafePhoto
                             src={item.url}
                             alt={item.caption || 'Letter memory'}
-                            style={{ objectPosition: item.crop?.position || 'center 22%' }}
+                            style={getMediaFitStyle(item)}
                           />
                         )}
                         <p className="font-hand">{item.caption || item.title || 'For us 🤍'}</p>

@@ -4,7 +4,7 @@ import { CHAPTERS, BIRTHDAY_LETTER, SECTION_COPY } from '../data/content'
 import { useMedia } from '../context/MediaContext'
 import FloatingDecorations from '../components/FloatingDecorations'
 import SectionDropZone from '../components/SectionDropZone'
-import { SafePhoto, SafeVideo } from '../components/SafeMedia'
+import { SafePhoto, SafeVideo, getMediaFitStyle } from '../components/SafeMedia'
 import '../styles/chapters.css'
 import '../styles/dropzone.css'
 
@@ -245,7 +245,7 @@ function ChapterModal({ chapter, onClose }) {
                           src={photo.url}
                           alt={photo.caption || 'Chapter memory'}
                           className="chapter-photo-img"
-                          style={{ objectPosition: photo.crop?.position || 'center 22%' }}
+                          style={getMediaFitStyle(photo)}
                         />
                       )}
                       {photo.caption && <p className="chapter-photo-caption font-hand">{photo.caption}</p>}

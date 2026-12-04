@@ -243,22 +243,28 @@
 }
 
 .teddy-photo-polaroid {
-  width: 155px;
+  width: min(215px, 100%);
   background: #ffffff;
   padding: 7px 7px 11px;
   border-radius: 12px;
   box-shadow: 0 10px 24px rgba(173, 128, 164, 0.18);
   transform: rotate(var(--tilt, 0deg));
   text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
 .teddy-photo-polaroid img,
 .teddy-photo-polaroid video {
-  width: 100%;
-  aspect-ratio: 1;
-  object-fit: cover;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 255px;
+  object-fit: contain;
   border-radius: 7px;
   display: block;
+  background: #fff8f5;
 }
 
 .teddy-photo-polaroid p {

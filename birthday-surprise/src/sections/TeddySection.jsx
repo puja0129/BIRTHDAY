@@ -4,7 +4,7 @@ import { TEDDY_SECTION_DATA } from '../data/content'
 import { useMedia } from '../context/MediaContext'
 import FloatingDecorations from '../components/FloatingDecorations'
 import SectionDropZone from '../components/SectionDropZone'
-import { SafePhoto, SafeVideo } from '../components/SafeMedia'
+import { SafePhoto, SafeVideo, getMediaFitStyle } from '../components/SafeMedia'
 import '../styles/teddy.css'
 import '../styles/dropzone.css'
 
@@ -232,7 +232,7 @@ export default function TeddySection() {
                         <SafePhoto
                           src={item.url}
                           alt={item.caption || 'Teddy keepsake'}
-                          style={{ objectPosition: item.crop?.position || 'center 22%' }}
+                          style={getMediaFitStyle(item)}
                         />
                       )}
                       {item.caption && <p className="font-hand">{item.caption}</p>}
