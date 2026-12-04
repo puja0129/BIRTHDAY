@@ -85,6 +85,9 @@ export function SafeVideo({
   playsInline = true,
   preload = 'none',
   onEnded,
+  onLoadedMetadata,
+  onLoadedData,
+  onError,
   fallbackEmoji = '🎬',
   fallbackText = 'Video clip unavailable',
 }) {
@@ -115,7 +118,12 @@ export function SafeVideo({
       playsInline={playsInline}
       preload={autoPlay ? 'metadata' : preload}
       onEnded={onEnded}
-      onError={() => setFailed(true)}
+      onLoadedMetadata={onLoadedMetadata}
+      onLoadedData={onLoadedData}
+      onError={(e) => {
+        setFailed(true)
+        onError?.(e)
+      }}
     />
   )
 }

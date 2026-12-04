@@ -10,6 +10,24 @@ import '../styles/videos.css'
 import '../styles/dropzone.css'
 
 function VideoThumb({ video, index, onClick, isMediaItem }) {
+  const [noVideoFrame, setNoVideoFrame] = useState(false)
+  const src = useMemo(() => {
+    const raw = video.url || video.src
+    if (!raw) return ''
+    return raw.includes('#') ? raw : `${raw}#t=0.1`
+  }, [video.url, video.src])
+
+  useEffect(() => {
+    setNoVideoFrame(false)
+  }, [src])
+
+  const checkVideoTrack = (e) => {
+    const vid = e.currentTarget
+    if (vid && vid.readyState >= 1 && vid.videoWidth === 0) {
+      setNoVideoFrame(true)
+    }
+  }
+
   return (
     <motion.div
       className="video-thumb"
@@ -23,16 +41,28 @@ function VideoThumb({ video, index, onClick, isMediaItem }) {
       <div className="video-thumb__media-wrap">
         {video.thumbnail || (isMediaItem && video.type === 'photo') ? (
           <SafePhoto src={video.thumbnail || video.url} alt={video.caption || 'Video thumbnail'} className="video-thumb__img" />
-        ) : video.url || video.src ? (
-          <SafeVideo
-            src={(() => {
-              const raw = video.url || video.src
-              return raw.includes('#') ? raw : `${raw}#t=0.1`
-            })()}
-            className="video-thumb__img"
-            muted
-            preload="metadata"
-          />
+        ) : src ? (
+          <>
+            <SafeVideo
+              src={src}
+              className="video-thumb__img"
+              muted
+              preload="metadata"
+              onLoadedMetadata={checkVideoTrack}
+              onLoadedData={checkVideoTrack}
+              onError={() => setNoVideoFrame(true)}
+            />
+            {noVideoFrame && (
+              <div className="video-thumb__placeholder video-thumb__placeholder--overlay">
+                <div className="video-thumb__play">
+                  <Play size={22} fill="currentColor" />
+                </div>
+                <p className="video-thumb__placeholder-hint">
+                  Clip preview unavailable in this browser · Tap to play
+                </p>
+              </div>
+            )}
+          </>
         ) : (
           <div className="video-thumb__placeholder">
             <span>{video.placeholder || '🎬'}</span>
@@ -42,11 +72,13 @@ function VideoThumb({ video, index, onClick, isMediaItem }) {
           </div>
         )}
 
-        <div className="video-thumb__overlay">
-          <div className="video-thumb__play">
-            <Play size={22} fill="currentColor" />
+        {!noVideoFrame && (
+          <div className="video-thumb__overlay">
+            <div className="video-thumb__play">
+              <Play size={22} fill="currentColor" />
+            </div>
           </div>
-        </div>
+        )}
       </div>
 
       <div className="video-thumb__meta">

@@ -71,6 +71,13 @@
   font-size: 3rem;
 }
 
+.video-thumb__placeholder--overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: linear-gradient(135deg, #fff0f6, #eef7ff);
+}
+
 .video-thumb__placeholder-hint {
   font-size: 0.74rem;
   color: #6b5349;
