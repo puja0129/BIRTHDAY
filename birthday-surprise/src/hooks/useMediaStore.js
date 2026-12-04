@@ -203,6 +203,14 @@ export function useMediaStore() {
         ...entry,
         ...(meta[entry.id] || {}),
         url: entry.url,
+        thumbUrl: entry.thumbUrl,
+        fullUrl: entry.fullUrl,
+        srcSet: entry.srcSet,
+        width: entry.width,
+        height: entry.height,
+        posterUrl: entry.posterUrl,
+        videoDecodable: entry.videoDecodable,
+        contentHash: entry.contentHash || meta[entry.id]?.contentHash || null,
         remoteUrl: entry.url,
         isHeic: Boolean(entry.isHeic),
         builtin: true,
@@ -291,6 +299,14 @@ export function useMediaStore() {
             ...(override || {}),
             // Keep fresh Vite URL unless overridden by replacement blob
             url: hasReplacementBlob ? URL.createObjectURL(blobMap.get(entry.id)) : entry.url,
+            thumbUrl: hasReplacementBlob ? undefined : entry.thumbUrl,
+            fullUrl: hasReplacementBlob ? undefined : entry.fullUrl,
+            srcSet: hasReplacementBlob ? undefined : entry.srcSet,
+            width: hasReplacementBlob ? undefined : entry.width,
+            height: hasReplacementBlob ? undefined : entry.height,
+            posterUrl: hasReplacementBlob ? undefined : entry.posterUrl,
+            videoDecodable: hasReplacementBlob ? true : entry.videoDecodable,
+            contentHash: hasReplacementBlob ? null : (entry.contentHash || override?.contentHash || null),
             remoteUrl: hasReplacementBlob ? (override?.remoteUrl || null) : entry.url,
             blob: blobMap.get(entry.id) || null,
             isHeic: hasReplacementBlob ? /\.(heic|heif)$/i.test(override?.name || '') : Boolean(entry.isHeic),
@@ -324,57 +340,24 @@ export function useMediaStore() {
           }
         })
 
-        // 4. Optional static manifest in public/memories/media-manifest.json
-        // Guard content-type because SPA /* -> /index.html redirects return 200 HTML for missing JSON
-        try {
-          const res = await fetch('/memories/media-manifest.json', { cache: 'no-cache' })
-          const contentType = res.headers.get('content-type') || ''
-          if (res.ok && contentType.includes('application/json')) {
-            const manifest = await res.json()
-            if (Array.isArray(manifest?.items)) {
-              manifest.items.forEach(entry => {
-                if (entry?.id && entry?.remoteUrl && !seenIds.has(entry.id) && !meta[entry.id]?.deleted) {
-                  seenIds.add(entry.id)
-                  loaded.push({
-                    ...normalizeMetaItem(entry.id, entry),
-                    url: entry.remoteUrl,
-                    blob: null,
-                  })
-                }
-              })
-            }
-          }
-        } catch {
-          // No static manifest file present
-        }
-
         loaded.sort((a, b) => a.order - b.order)
         if (active) setItems(loaded)
 
-        // Probe un-twinned .HEIC/.HEIF entries individually so Safari HEICs AND
-        // JPEG-encoded files saved with a .HEIC extension both render cleanly.
-        const stripExt = (n = '') => String(n).replace(/\.[^/.]+$/, '').trim().toLowerCase()
-        const webStems = new Set(
-          loaded
-            .filter(it => it.type === 'photo' && !isHeicEntry(it))
-            .map(it => stripExt(it.name || it.sourcePath || ''))
-            .filter(Boolean)
-        )
-        const untwinnedHeics = loaded.filter(it => {
-          if (it.type !== 'photo' || !isHeicEntry(it) || !(it.blob || it.url)) return false
-          const stem = stripExt(it.name || it.sourcePath || '')
-          return !stem || !webStems.has(stem)
-        })
-        const heicOkIds = new Set()
-        await Promise.all(
-          untwinnedHeics.map(async (it) => {
-            if (await probeImageDecode(it.url)) heicOkIds.add(it.id)
-          })
-        )
-        if (active) setDecodableHeicIds(heicOkIds)
+        // Probe ONLY user-uploaded .HEIC/.HEIF entries (all built-in MY/ photos are pre-optimized to WebP)
+        const userHeics = loaded.filter(it => !it.builtin && it.type === 'photo' && isHeicEntry(it) && (it.blob || it.url))
+        let heicOkIds = new Set()
+        if (userHeics.length > 0) {
+          await Promise.all(
+            userHeics.map(async (it) => {
+              if (await probeImageDecode(it.url)) heicOkIds.add(it.id)
+            })
+          )
+          if (active) setDecodableHeicIds(heicOkIds)
+        }
 
-        // Compute exact SHA-256 content hashes for decodable photos so identical files never repeat
+        // Hash ONLY user uploads that lack a precomputed SHA-256 contentHash (zero built-in photo fetches on startup!)
         const hashable = loaded.filter(it =>
+          !it.contentHash &&
           it.type === 'photo' &&
           (it.blob || it.url) &&
           (!isHeicEntry(it) || heicOkIds.has(it.id))

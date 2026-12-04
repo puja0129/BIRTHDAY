@@ -73,6 +73,19 @@
   position: absolute;
   user-select: none;
   filter: drop-shadow(0 4px 10px rgba(232, 111, 156, 0.18));
+  will-change: transform, opacity;
+  animation: heroFloatDrift var(--dur, 4.4s) ease-in-out var(--delay, 0s) infinite;
+}
+
+@keyframes heroFloatDrift {
+  0%, 100% {
+    opacity: 0.58;
+    transform: translate3d(0, 0, 0) rotate(calc(var(--rot, 8deg) * -1));
+  }
+  50% {
+    opacity: 0.9;
+    transform: translate3d(0, var(--amp, -12px), 0) rotate(var(--rot, 8deg));
+  }
 }
 
 /* Main responsive layout stage */

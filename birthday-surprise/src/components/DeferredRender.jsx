@@ -83,3 +83,66 @@ export function NearViewportCanvas({
     </div>
   )
 }
+
+/**
+ * Defers downloading and mounting below-the-fold lazy section chunks & media
+ * until scrolled near the viewport or explicitly requested via menu click.
+ * Preserves an anchor ID while unloaded so navigation menu links always resolve.
+ */
+export function ViewportSection({
+  id,
+  minHeight = 680,
+  rootMargin = '950px 0px',
+  children,
+}) {
+  const hostRef = useRef(null)
+  const [mounted, setMounted] = useState(false)
+
+  useEffect(() => {
+    if (mounted) return
+
+    const onRevealRequest = (e) => {
+      const targetId = e.detail?.id
+      if (!targetId || targetId === id) {
+        setMounted(true)
+      }
+    }
+    window.addEventListener('nav-reveal-section', onRevealRequest)
+
+    const el = hostRef.current
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setMounted(true)
+      return () => window.removeEventListener('nav-reveal-section', onRevealRequest)
+    }
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setMounted(true)
+          io.disconnect()
+        }
+      },
+      { rootMargin }
+    )
+    io.observe(el)
+
+    return () => {
+      window.removeEventListener('nav-reveal-section', onRevealRequest)
+      io.disconnect()
+    }
+  }, [id, mounted, rootMargin])
+
+  if (mounted) {
+    return children
+  }
+
+  return (
+    <div
+      ref={hostRef}
+      id={id}
+      className="section-lazy-placeholder"
+      style={{ minHeight: `${minHeight}px` }}
+      aria-hidden="true"
+    />
+  )
+}

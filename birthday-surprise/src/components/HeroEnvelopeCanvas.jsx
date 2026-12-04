@@ -326,13 +326,13 @@ export default function HeroEnvelopeCanvas({
         <Floating3DPolaroid
           position={[-3.2, 0.85, -1.5]}
           rotation={[0.08, 0.35, -0.14]}
-          photoSrc={heroPhotos[0]?.url}
+          photoSrc={heroPhotos[0]?.thumbUrl || heroPhotos[0]?.url}
           tintColor="#ffd6e8"
         />
         <Floating3DPolaroid
           position={[3.25, 0.85, -1.4]}
           rotation={[0.06, -0.35, 0.12]}
-          photoSrc={heroPhotos[1]?.url}
+          photoSrc={heroPhotos[1]?.thumbUrl || heroPhotos[1]?.url}
           tintColor="#d8f0ff"
         />
 

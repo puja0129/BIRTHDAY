@@ -357,6 +357,19 @@ h3 { font-size: clamp(1.25rem, 2.5vw, 1.9rem); }
   animation: none;
 }
 
+.float-deco--animated {
+  position: absolute;
+  pointer-events: none;
+  user-select: none;
+  z-index: 1;
+  animation: floatDecoDrift var(--float-dur, 4s) ease-in-out var(--float-delay, 0s) infinite;
+}
+
+@keyframes floatDecoDrift {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(-6deg); }
+  50%      { transform: translate3d(0, var(--float-amp, -12px), 0) rotate(6deg); }
+}
+
 @keyframes safeMediaShimmer {
   to { background-position-x: -200%; }
 }

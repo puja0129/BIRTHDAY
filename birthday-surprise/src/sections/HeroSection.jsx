@@ -1,4 +1,4 @@
-import { useState, useRef, Suspense, useMemo, lazy } from 'react'
+import { useState, useRef, Suspense, useMemo, useEffect, lazy } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useMedia } from '../context/MediaContext'
 import { HERO_FLOATING_NOTES, GALLERY_PHOTOS } from '../data/content'
@@ -92,10 +92,45 @@ export default function HeroSection({ onEnter, hasEntered }) {
   const [envelopeBurst, setEnvBurst]  = useState(false)
   const [entering, setEntering]       = useState(false)
   const [activeNote, setActiveNote]   = useState(null)
+  const [canvasReady, setCanvasReady] = useState(false)
   const pointerRef = useRef({ x: 0, y: 0 })
   const orbitRef   = useRef(null)
   const isMobile   = useIsMobile(768)
+  const isCompact  = useIsMobile(1181)
   const webglOk    = useWebGLSupport()
+
+  useEffect(() => {
+    if (!webglOk || canvasReady) return
+    let cancelled = false
+    let idleId = null
+    let fallbackTimer = null
+
+    const scheduleUpgrade = () => {
+      if (cancelled) return
+      if (typeof window.requestIdleCallback === 'function') {
+        idleId = window.requestIdleCallback(() => {
+          if (!cancelled) setCanvasReady(true)
+        }, { timeout: 600 })
+      } else {
+        fallbackTimer = setTimeout(() => {
+          if (!cancelled) setCanvasReady(true)
+        }, 120)
+      }
+    }
+
+    if (document.readyState === 'complete') {
+      scheduleUpgrade()
+    } else {
+      window.addEventListener('load', scheduleUpgrade, { once: true })
+    }
+
+    return () => {
+      cancelled = true
+      window.removeEventListener('load', scheduleUpgrade)
+      if (idleId !== null) window.cancelIdleCallback?.(idleId)
+      if (fallbackTimer !== null) clearTimeout(fallbackTimer)
+    }
+  }, [webglOk, canvasReady])
 
   const heroPhotos = useMemo(() => {
     const picked = getSectionOrFallback('hero', 7, 0, 'photo')
@@ -154,41 +189,37 @@ export default function HeroSection({ onEnter, hasEntered }) {
       {/* Random floating pastel confetti, hearts, cakes, butterflies & clouds across the section */}
       <div className="hero__scattered" aria-hidden="true">
         {visibleDeco.map((el, i) => (
-          <motion.span
+          <span
             key={el.id}
             className="hero-float-el"
-            style={{ left: el.x, top: el.y, fontSize: el.size }}
-            initial={{ opacity: 0, scale: 0.4 }}
-            animate={{
-              opacity: [0.55, 0.9, 0.55],
-              scale: 1,
-              y: [0, -el.amp, 0],
-              rotate: [-el.rot, el.rot, -el.rot],
-            }}
-            transition={{
-              duration: el.dur,
-              delay: i * 0.08,
-              repeat: Infinity,
-              ease: 'easeInOut',
+            style={{
+              left: el.x,
+              top: el.y,
+              fontSize: el.size,
+              '--amp': `${-el.amp}px`,
+              '--rot': `${el.rot}deg`,
+              '--dur': `${el.dur}s`,
+              '--delay': `${(i * 0.14).toFixed(2)}s`,
             }}
           >
             {el.icon}
-          </motion.span>
+          </span>
         ))}
       </div>
 
       {/* Main Responsive Stage Container */}
       <div className="hero__stage">
-        {/* Interactive 3D Envelope + Pastel Sky Canvas (code-split + WebGL-guarded) */}
+        {/* Interactive 3D Envelope + Pastel Sky Canvas (code-split, idle-deferred & WebGL-guarded) */}
         <motion.div
           className="hero__envelope-stage"
           initial={{ opacity: 0, y: -24, scale: 0.92 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.75, ease: 'easeOut' }}
+          onPointerEnter={() => { if (webglOk && !canvasReady) setCanvasReady(true) }}
         >
           <div className="hero__canvas">
             <SectionErrorBoundary fallback={<EnvelopeCssFallback unsealed={unsealed} onClick={handleToggleEnvelope} />}>
-              {webglOk ? (
+              {webglOk && canvasReady ? (
                 <Suspense fallback={<EnvelopeCssFallback unsealed={unsealed} onClick={handleToggleEnvelope} />}>
                   <HeroEnvelopeCanvas
                     unsealed={unsealed}
@@ -349,7 +380,8 @@ export default function HeroSection({ onEnter, hasEntered }) {
                     <SafePhoto
                       src={item.url}
                       alt={item.caption || note.caption}
-                      priority={idx < 2}
+                      priority={!isCompact && idx < 2}
+                      sizes={isCompact ? '(max-width: 600px) 44vw, 220px' : '180px'}
                       fallbackEmoji={note.emoji}
                       fallbackText={note.tag}
                       style={getMediaFitStyle(item)}

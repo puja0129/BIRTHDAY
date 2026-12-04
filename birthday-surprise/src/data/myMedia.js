@@ -1,12 +1,17 @@
 /**
- * myMedia.js — Automatically bundles & exposes every photo, video, and audio
- * file inside d:\mahi\birthday-surprise\MY\ using Vite's static asset glob.
- *
- * Works both locally (`npm run dev`) and in production builds (`npm run build` / Vercel).
+ * myMedia.js — Automatically bundles & exposes pre-optimized responsive WebP
+ * photos, video poster thumbnails, videos, and audio inside d:\mahi\birthday-surprise\
+ * while preserving every original file safely inside MY\.
  */
+import optimizedManifest from './optimizedManifest.json'
 
-const IMAGE_GLOB = import.meta.glob(
-  '/MY/**/*.{jpg,jpeg,png,webp,gif,avif,bmp,jfif,heic,heif,JPG,JPEG,PNG,WEBP,GIF,AVIF,BMP,JFIF,HEIC,HEIF,Jpg,Jpeg,Png,Webp,Gif}',
+const OPT_WEBP_GLOB = import.meta.glob(
+  '/src/assets/optimized/*-{480,960,1440}.webp',
+  { eager: true, query: '?url', import: 'default' }
+)
+
+const OPT_POSTER_GLOB = import.meta.glob(
+  '/src/assets/optimized/posters/*-480.webp',
   { eager: true, query: '?url', import: 'default' }
 )
 
@@ -44,7 +49,6 @@ const SIBLING_CAPTIONS = [
   "Saved this one",
 ]
 
-// Clean raw phone/camera filenames so random IDs don't clutter Polaroid captions
 function deriveCleanCaption(filePath, index, type) {
   const filename = filePath.split('/').pop() || ''
   const stem = filename.replace(/\.[^/.]+$/, '').trim()
@@ -63,7 +67,6 @@ function deriveCleanCaption(filePath, index, type) {
     : SIBLING_CAPTIONS[index % SIBLING_CAPTIONS.length]
 }
 
-// Check if placed inside a subfolder matching a website section (e.g., MY/wishes/pic.jpg)
 function detectSubfolderSection(filePath, defaultSection) {
   const parts = filePath.replace(/^\/?MY\//i, '').split('/')
   if (parts.length > 1) {
@@ -75,38 +78,131 @@ function detectSubfolderSection(filePath, defaultSection) {
   return { section: defaultSection, explicitSection: false }
 }
 
-function isHeicFile(filePath = '') {
-  return /\.(heic|heif)$/i.test(filePath)
+/** Map of any bundled photo/poster URL -> responsive srcset & intrinsic dimensions */
+export const MEDIA_VARIANT_MAP = new Map()
+
+function registerVariantMeta(urls, meta) {
+  urls.filter(Boolean).forEach((u) => {
+    MEDIA_VARIANT_MAP.set(u, meta)
+  })
 }
 
-function buildMediaList(globMap, type, defaultSection) {
-  const entries = Object.entries(globMap).sort(([pathA], [pathB]) => {
-    const heicDiff = Number(isHeicFile(pathA)) - Number(isHeicFile(pathB))
-    if (heicDiff !== 0) return heicDiff
-    return pathA.localeCompare(pathB, undefined, { numeric: true, sensitivity: 'base' })
-  })
+function buildOptimizedPhotos() {
+  const entries = Object.entries(optimizedManifest?.photos || {}).sort(([pathA], [pathB]) =>
+    pathA.localeCompare(pathB, undefined, { numeric: true, sensitivity: 'base' })
+  )
 
-  return entries.map(([path, url], index) => {
-    const filename = path.split('/').pop() || `memory-${index + 1}`
-    const detected = detectSubfolderSection(path, defaultSection)
-    const heic = type === 'photo' && isHeicFile(path)
+  return entries
+    .map(([sourcePath, info], index) => {
+      const prefix = info.p || info.prefix
+      const w = info.w ?? info.width
+      const h = info.h ?? info.height
+      const hash = info.c || info.contentHash || null
+      const url480 = OPT_WEBP_GLOB[`/src/assets/optimized/${prefix}-480.webp`] || null
+      const url960 = OPT_WEBP_GLOB[`/src/assets/optimized/${prefix}-960.webp`] || null
+      const url1440 = OPT_WEBP_GLOB[`/src/assets/optimized/${prefix}-1440.webp`] || null
+      const primaryUrl = url960 || url1440 || url480
+      if (!primaryUrl) return null
+
+      const srcSetParts = []
+      if (url480) srcSetParts.push(`${url480} ${Math.min(480, w || 480)}w`)
+      if (url960) srcSetParts.push(`${url960} ${Math.min(960, w || 960)}w`)
+      if (url1440) srcSetParts.push(`${url1440} ${Math.min(1440, w || 1440)}w`)
+      const srcSet = srcSetParts.join(', ')
+
+      const variantMeta = {
+        srcSet,
+        width: w || undefined,
+        height: h || undefined,
+        thumbUrl: url480 || primaryUrl,
+        mediumUrl: primaryUrl,
+        fullUrl: url1440 || primaryUrl,
+      }
+      registerVariantMeta([url480, url960, url1440], variantMeta)
+
+      const filename = sourcePath.split('/').pop() || `memory-${index + 1}`
+      const detected = detectSubfolderSection(sourcePath, 'gallery')
+
+      return {
+        id: `my-${sourcePath}`,
+        builtin: true,
+        explicitSection: detected.explicitSection,
+        isHeic: false,
+        sourcePath,
+        url: primaryUrl,
+        thumbUrl: url480 || primaryUrl,
+        fullUrl: url1440 || primaryUrl,
+        srcSet,
+        width: w || undefined,
+        height: h || undefined,
+        contentHash: hash,
+        remoteUrl: primaryUrl,
+        blob: null,
+        type: 'photo',
+        name: filename,
+        title: '',
+        caption: deriveCleanCaption(sourcePath, index, 'photo'),
+        date: '',
+        category: 'Special Days',
+        section: detected.section,
+        layout: 'polaroid',
+        crop: { position: 'center center', fit: 'contain' },
+        tint: PASTEL_TINTS[index % PASTEL_TINTS.length],
+        tape: index % 3 === 0 ? 'left' : index % 3 === 1 ? 'right' : 'none',
+        order: index,
+      }
+    })
+    .filter(Boolean)
+}
+
+function buildVideos() {
+  const videoMetaMap = optimizedManifest?.videos || {}
+  const entries = Object.entries(VIDEO_GLOB).sort(([a], [b]) =>
+    a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' })
+  )
+
+  return entries.map(([sourcePath, url], index) => {
+    const filename = sourcePath.split('/').pop() || `video-${index + 1}`
+    const detected = detectSubfolderSection(sourcePath, 'videos')
+    const vInfo = videoMetaMap[sourcePath] || null
+    const posterFile = vInfo?.poster || vInfo?.posterFile
+    const posterUrl = posterFile
+      ? OPT_POSTER_GLOB[`/src/assets/optimized/posters/${posterFile}`] || null
+      : null
+    const vw = vInfo?.w ?? vInfo?.width
+    const vh = vInfo?.h ?? vInfo?.height
+
+    if (posterUrl && vw && vh) {
+      MEDIA_VARIANT_MAP.set(posterUrl, {
+        width: vw,
+        height: vh,
+        thumbUrl: posterUrl,
+        mediumUrl: posterUrl,
+        fullUrl: posterUrl,
+      })
+    }
+
     return {
-      id: `my-${path}`,
+      id: `my-${sourcePath}`,
       builtin: true,
       explicitSection: detected.explicitSection,
-      isHeic: heic,
-      sourcePath: path,
+      isHeic: false,
+      sourcePath,
       url,
       remoteUrl: url,
+      posterUrl,
+      videoDecodable: vInfo ? Boolean(vInfo.decodable) : true,
+      width: vw || undefined,
+      height: vh || undefined,
       blob: null,
-      type,
+      type: 'video',
       name: filename,
       title: '',
-      caption: deriveCleanCaption(path, index, type),
+      caption: deriveCleanCaption(sourcePath, index, 'video'),
       date: '',
-      category: type === 'video' ? 'Funny & Chaotic' : 'Special Days',
+      category: 'Funny & Chaotic',
       section: detected.section,
-      layout: type === 'video' ? 'video-card' : 'polaroid',
+      layout: 'video-card',
       crop: { position: 'center center', fit: 'contain' },
       tint: PASTEL_TINTS[index % PASTEL_TINTS.length],
       tape: index % 3 === 0 ? 'left' : index % 3 === 1 ? 'right' : 'none',
@@ -115,9 +211,9 @@ function buildMediaList(globMap, type, defaultSection) {
   })
 }
 
-export const MY_PHOTOS = buildMediaList(IMAGE_GLOB, 'photo', 'gallery')
-export const MY_VIDEOS = buildMediaList(VIDEO_GLOB, 'video', 'videos')
-export const MY_MEDIA  = [...MY_PHOTOS, ...MY_VIDEOS]
+export const MY_PHOTOS = buildOptimizedPhotos()
+export const MY_VIDEOS = buildVideos()
+export const MY_MEDIA = [...MY_PHOTOS, ...MY_VIDEOS]
 
 const audioEntries = Object.entries(AUDIO_GLOB).sort(([a], [b]) => a.localeCompare(b))
 export const MY_AUDIO_SRC = audioEntries.length > 0 ? audioEntries[0][1] : null

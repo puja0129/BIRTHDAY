@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { MEDIA_VARIANT_MAP } from '../data/myMedia'
 
 /**
  * Returns object-fit / object-position styling that preserves full photos by
@@ -19,11 +20,15 @@ export function getMediaFitStyle(item, fallbackFit = 'contain') {
 
 /**
  * SafePhoto & SafeVideo — Progressive, overflow-safe media components
- * with async decoding, lazy loading, shimmer placeholder, and graceful fallback
- * so unavailable/slow assets never show broken-image icons or collapse cards.
+ * with responsive WebP srcSet, intrinsic aspect dimensions, async decoding,
+ * lazy loading, shimmer placeholder, and graceful fallback.
  */
 export function SafePhoto({
   src,
+  srcSet,
+  sizes,
+  width,
+  height,
   alt = 'Birthday memory photo',
   className = '',
   style,
@@ -38,6 +43,22 @@ export function SafePhoto({
   useEffect(() => {
     setStatus(src ? 'loading' : 'error')
   }, [src])
+
+  const variant = src ? MEDIA_VARIANT_MAP.get(src) : null
+  const isLightbox = className.includes('lightbox') || className.includes('video-modal__player')
+  const resolvedSrc = (isLightbox ? variant?.fullUrl : variant?.mediumUrl) || src
+  const resolvedSrcSet = srcSet || variant?.srcSet || undefined
+  const resolvedSizes =
+    sizes ||
+    (resolvedSrcSet
+      ? isLightbox
+        ? '(max-width: 768px) 94vw, 88vw'
+        : priority
+          ? '(max-width: 768px) 44vw, 240px'
+          : '(max-width: 640px) 84vw, (max-width: 1024px) 44vw, 380px'
+      : undefined)
+  const resolvedW = width || variant?.width
+  const resolvedH = height || variant?.height
 
   if (!src || status === 'error') {
     return (
@@ -55,7 +76,11 @@ export function SafePhoto({
 
   return (
     <img
-      src={src}
+      src={resolvedSrc}
+      srcSet={resolvedSrcSet}
+      sizes={resolvedSizes}
+      width={resolvedW}
+      height={resolvedH}
       alt={alt}
       className={`safe-media-img ${status === 'loading' ? 'safe-media-img--loading' : 'safe-media-img--ready'} ${className}`}
       style={style}

@@ -139,6 +139,7 @@ export default function Navigation() {
     if (targetId) {
       setActiveSection(targetId)
       programmaticTargetRef.current = { id: targetId, until: Date.now() + 4500 }
+      window.dispatchEvent(new CustomEvent('nav-reveal-section', { detail: { id: targetId } }))
     }
 
     let cancelled = false
@@ -228,7 +229,7 @@ export default function Navigation() {
           }
         }
         cleanup()
-      }, 4200)
+      }, 6000)
     }
 
     const tryFindTarget = (attemptsLeft) => {

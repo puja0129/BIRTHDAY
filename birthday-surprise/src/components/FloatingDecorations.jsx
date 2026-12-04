@@ -1,9 +1,8 @@
 /**
  * FloatingDecorations — Pastel scrapbook floating accents.
- * Uses deterministic placement so animations stay butter-smooth without jitter.
+ * Uses pure GPU CSS keyframe animation instead of per-node JS rAF loops.
  */
 import { useMemo } from 'react'
-import { motion } from 'framer-motion'
 
 const DECORATION_SETS = {
   gold:        ['✨', '⭐', '🌟', '💫', '🌸', '☁️'],
@@ -23,37 +22,7 @@ const DECORATION_SETS = {
   comic:       ['💬', '⚡', '💥', '🎭', '🤪', '✨'],
 }
 
-function Decoration({ emoji, x, y, size, duration, delay, amplitude, opacity }) {
-  return (
-    <motion.span
-      className="float-deco"
-      style={{
-        left: `${x}%`,
-        top: `${y}%`,
-        fontSize: `${size}rem`,
-        position: 'absolute',
-        pointerEvents: 'none',
-        userSelect: 'none',
-        zIndex: 1,
-        opacity,
-      }}
-      animate={{
-        y: [0, -amplitude, 0],
-        rotate: [-6, 6, -6],
-      }}
-      transition={{
-        duration,
-        delay,
-        repeat: Infinity,
-        ease: 'easeInOut',
-      }}
-    >
-      {emoji}
-    </motion.span>
-  )
-}
-
-export default function FloatingDecorations({ set = 'gold', count = 12 }) {
+export default function FloatingDecorations({ set = 'gold', count = 10 }) {
   const decorations = useMemo(() => {
     const emojis = DECORATION_SETS[set] || DECORATION_SETS.gold
     return Array.from({ length: count }, (_, i) => ({
@@ -71,7 +40,23 @@ export default function FloatingDecorations({ set = 'gold', count = 12 }) {
 
   return (
     <div className="float-deco-layer" aria-hidden="true">
-      {decorations.map(d => <Decoration key={d.id} {...d} />)}
+      {decorations.map(d => (
+        <span
+          key={d.id}
+          className="float-deco float-deco--animated"
+          style={{
+            left: `${d.x}%`,
+            top: `${d.y}%`,
+            fontSize: `${d.size}rem`,
+            opacity: d.opacity,
+            '--float-amp': `${-d.amplitude}px`,
+            '--float-dur': `${d.duration}s`,
+            '--float-delay': `${d.delay}s`,
+          }}
+        >
+          {d.emoji}
+        </span>
+      ))}
     </div>
   )
 }

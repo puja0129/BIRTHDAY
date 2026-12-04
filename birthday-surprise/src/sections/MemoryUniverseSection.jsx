@@ -62,7 +62,7 @@ function PhotoCard3D({ data, index, total, onClick }) {
   const baseY = Math.sin(index * 1.4) * 0.65
   const [hovered, setHovered] = useState(false)
 
-  const photoSrc = data.type === 'video' ? null : (data.url || data.src)
+  const photoSrc = data.type === 'video' ? null : (data.thumbUrl || data.url || data.src)
   const { texture, aspect } = useMemoryTexture(photoSrc)
   const pastelTint = data.tint || PASTEL_FRAME_TINTS[index % PASTEL_FRAME_TINTS.length]
   const maxBox = 1.22

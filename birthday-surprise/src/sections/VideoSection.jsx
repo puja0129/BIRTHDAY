@@ -11,15 +11,17 @@ import '../styles/dropzone.css'
 
 function VideoThumb({ video, index, onClick, isMediaItem }) {
   const [noVideoFrame, setNoVideoFrame] = useState(false)
+  const posterSrc = video.thumbnail || video.posterUrl || (isMediaItem && video.type === 'photo' ? video.url : '')
+  const rawUrl = video.url || video.src || ''
+  const isBlobOrUnoptimized = Boolean(rawUrl && !posterSrc && video.videoDecodable !== false && !video.builtin)
   const src = useMemo(() => {
-    const raw = video.url || video.src
-    if (!raw) return ''
-    return raw.includes('#') ? raw : `${raw}#t=0.1`
-  }, [video.url, video.src])
+    if (!isBlobOrUnoptimized || !rawUrl) return ''
+    return rawUrl.includes('#') ? rawUrl : `${rawUrl}#t=0.1`
+  }, [isBlobOrUnoptimized, rawUrl])
 
   useEffect(() => {
     setNoVideoFrame(false)
-  }, [src])
+  }, [src, posterSrc])
 
   const checkVideoTrack = (e) => {
     const vid = e.currentTarget
@@ -27,6 +29,8 @@ function VideoThumb({ video, index, onClick, isMediaItem }) {
       setNoVideoFrame(true)
     }
   }
+
+  const showUnsupportedPlaceholder = !posterSrc && rawUrl && (!isBlobOrUnoptimized || noVideoFrame)
 
   return (
     <motion.div
@@ -39,8 +43,22 @@ function VideoThumb({ video, index, onClick, isMediaItem }) {
       onClick={() => onClick(video)}
     >
       <div className="video-thumb__media-wrap">
-        {video.thumbnail || (isMediaItem && video.type === 'photo') ? (
-          <SafePhoto src={video.thumbnail || video.url} alt={video.caption || 'Video thumbnail'} className="video-thumb__img" />
+        {posterSrc ? (
+          <SafePhoto
+            src={posterSrc}
+            alt={video.caption || video.name || 'Video thumbnail'}
+            className="video-thumb__img"
+            sizes="(max-width: 640px) 88vw, 320px"
+          />
+        ) : showUnsupportedPlaceholder ? (
+          <div className="video-thumb__placeholder video-thumb__placeholder--overlay">
+            <div className="video-thumb__play">
+              <Play size={22} fill="currentColor" />
+            </div>
+            <p className="video-thumb__placeholder-hint">
+              Clip preview unavailable in this browser · Tap to play
+            </p>
+          </div>
         ) : src ? (
           <>
             <SafeVideo
@@ -72,7 +90,7 @@ function VideoThumb({ video, index, onClick, isMediaItem }) {
           </div>
         )}
 
-        {!noVideoFrame && (
+        {!showUnsupportedPlaceholder && !noVideoFrame && (
           <div className="video-thumb__overlay">
             <div className="video-thumb__play">
               <Play size={22} fill="currentColor" />

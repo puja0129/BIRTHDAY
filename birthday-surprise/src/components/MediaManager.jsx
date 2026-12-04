@@ -180,19 +180,30 @@ function MediaCard({ item, onRemove, onUpdate, onAssign, onReplace, onDragStartI
     >
       <div className="media-card__thumb">
         {item.type === 'video' ? (
-          <video
-            src={item.url}
-            className="media-card__preview"
-            style={getMediaFitStyle(item)}
-            muted
-            preload="none"
-          />
+          item.posterUrl ? (
+            <SafePhoto
+              src={item.posterUrl}
+              alt={item.caption || item.name}
+              className="media-card__preview"
+              style={getMediaFitStyle(item)}
+              sizes="220px"
+            />
+          ) : (
+            <video
+              src={item.url}
+              className="media-card__preview"
+              style={getMediaFitStyle(item)}
+              muted
+              preload="none"
+            />
+          )
         ) : (
           <SafePhoto
-            src={item.url}
+            src={item.thumbUrl || item.url}
             alt={item.caption || item.name}
             className="media-card__preview"
             style={getMediaFitStyle(item)}
+            sizes="220px"
           />
         )}
         <div className="media-card__type-badge">
