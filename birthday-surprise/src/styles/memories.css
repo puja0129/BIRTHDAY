@@ -1,6 +1,6 @@
 .memory-section {
   background: linear-gradient(135deg, #e1f3ff 0%, #f5eaff 48%, #ffe7f2 100%);
-  overflow: hidden;
+  overflow-x: clip;
   position: relative;
 }
 
@@ -65,7 +65,45 @@
   display: block;
 }
 
+.memory-canvas-inner {
+  width: 100%;
+  height: 100%;
+}
+
+.memory-fallback-grid {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 0.75rem;
+  padding: 1rem;
+  align-content: center;
+}
+
+.memory-fallback-card {
+  border: 2px solid #ffffff;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #ffffff;
+  padding: 4px;
+  aspect-ratio: 1;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(154, 126, 224, 0.16);
+}
+
+.memory-fallback-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
 @media (max-width: 600px) {
-  .memory-canvas { height: 54vh; min-height: 340px; border-radius: 20px; }
-  .memory-sky-hint { font-size: 0.7rem; }
+  .memory-canvas { height: 50svh; min-height: 290px; border-radius: 20px; }
+  .memory-sky-hint {
+    font-size: 0.7rem;
+    white-space: normal;
+    text-align: center;
+    max-width: calc(100% - 1.5rem);
+  }
 }

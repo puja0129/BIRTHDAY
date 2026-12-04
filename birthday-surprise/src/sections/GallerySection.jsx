@@ -5,6 +5,7 @@ import { GALLERY_PHOTOS, SECTION_COPY } from '../data/content'
 import { useMedia } from '../context/MediaContext'
 import FloatingDecorations from '../components/FloatingDecorations'
 import SectionDropZone from '../components/SectionDropZone'
+import { SafePhoto, SafeVideo } from '../components/SafeMedia'
 import '../styles/gallery.css'
 import '../styles/dropzone.css'
 
@@ -191,7 +192,7 @@ function PhotoFrameMedia({ photo, fallbackEmoji, hintText }) {
   }
   if (photo.type === 'video') {
     return (
-      <video
+      <SafeVideo
         src={src}
         className="col-media-img"
         style={{
@@ -199,15 +200,18 @@ function PhotoFrameMedia({ photo, fallbackEmoji, hintText }) {
           objectPosition: photo.crop?.position || 'center 22%',
         }}
         muted
+        fallbackEmoji={fallbackEmoji || '🎬'}
+        fallbackText={hintText || 'Video unavailable'}
       />
     )
   }
   return (
-    <img
+    <SafePhoto
       src={src}
       alt={photo.caption || photo.title || photo.name || 'Memory photo'}
       className="col-media-img"
-      loading="lazy"
+      fallbackEmoji={fallbackEmoji || '📸'}
+      fallbackText={hintText || 'Photo unavailable'}
       style={{
         objectFit: photo.crop?.fit || 'cover',
         objectPosition: photo.crop?.position || 'center 22%',
@@ -525,7 +529,7 @@ function ScrapbookPhotoCard({ item, index, mode, onOpen }) {
       >
         {src ? (
           item.type === 'video' ? (
-            <video
+            <SafeVideo
               src={src}
               className="gallery-photo"
               style={{
@@ -535,11 +539,11 @@ function ScrapbookPhotoCard({ item, index, mode, onOpen }) {
               muted
             />
           ) : (
-            <img
+            <SafePhoto
               src={src}
               alt={item.caption || item.name || 'Memory'}
               className="gallery-photo"
-              loading="lazy"
+              fallbackEmoji={item.placeholder || '📸'}
               style={{
                 objectFit: item.crop?.fit || 'cover',
                 objectPosition: item.crop?.position || 'center 22%',
@@ -732,12 +736,13 @@ export default function GallerySection() {
             >
               {activeLightbox.url || activeLightbox.src ? (
                 activeLightbox.type === 'video' ? (
-                  <video src={activeLightbox.url || activeLightbox.src} controls autoPlay className="gallery-lightbox-img" />
+                  <SafeVideo src={activeLightbox.url || activeLightbox.src} controls autoPlay className="gallery-lightbox-img" />
                 ) : (
-                  <img
+                  <SafePhoto
                     src={activeLightbox.url || activeLightbox.src}
-                    alt={activeLightbox.caption}
+                    alt={activeLightbox.caption || 'Memory'}
                     className="gallery-lightbox-img"
+                    priority
                   />
                 )
               ) : (

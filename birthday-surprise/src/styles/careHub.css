@@ -1,7 +1,7 @@
 .care-section {
   background: linear-gradient(160deg, #fff5eb 0%, #fff0f7 50%, #e7f6ff 100%);
   position: relative;
-  overflow: hidden;
+  overflow-x: clip;
 }
 
 .care-deco {

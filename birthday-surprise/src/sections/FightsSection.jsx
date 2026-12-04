@@ -4,6 +4,7 @@ import { FIGHT_LINES, FIGHT_DIALOGUES, DRAMATIC_RESULT, SECTION_COPY } from '../
 import { useMedia } from '../context/MediaContext'
 import FloatingDecorations from '../components/FloatingDecorations'
 import SectionDropZone from '../components/SectionDropZone'
+import { SafePhoto, SafeVideo } from '../components/SafeMedia'
 import '../styles/fights.css'
 import '../styles/dropzone.css'
 
@@ -94,9 +95,13 @@ export default function FightsSection() {
                 >
                   <span className="fight-meme-badge">EXHIBIT #{idx + 1} 😂</span>
                   {item.type === 'video' ? (
-                    <video src={item.url} controls muted playsInline />
+                    <SafeVideo src={item.url} controls muted playsInline />
                   ) : (
-                    <img src={item.url} alt={item.caption || 'Funny moment'} />
+                    <SafePhoto
+                      src={item.url}
+                      alt={item.caption || 'Funny moment'}
+                      style={{ objectPosition: item.crop?.position || 'center 22%' }}
+                    />
                   )}
                   <p className="font-hand">{item.caption || item.title || 'Caught on camera 😂'}</p>
                 </motion.div>

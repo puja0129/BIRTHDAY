@@ -1,7 +1,7 @@
 .video-section {
   background: linear-gradient(180deg, #eff9ff 0%, #fff4eb 55%, #fff0f6 100%);
   position: relative;
-  overflow: hidden;
+  overflow-x: clip;
 }
 
 .video-deco {
@@ -84,6 +84,13 @@
 }
 
 .video-thumb:hover .video-thumb__overlay { opacity: 1; }
+
+@media (hover: none) {
+  .video-thumb__overlay {
+    opacity: 0.92;
+    background: linear-gradient(to top, rgba(45, 26, 20, 0.25), transparent 60%);
+  }
+}
 
 .video-thumb__play {
   width: 54px;

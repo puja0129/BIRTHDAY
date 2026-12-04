@@ -4,6 +4,7 @@ import { TOM_JERRY_SCENES, TOM_JERRY_STRIP } from '../data/content'
 import { useMedia } from '../context/MediaContext'
 import FloatingDecorations from '../components/FloatingDecorations'
 import SectionDropZone from '../components/SectionDropZone'
+import { SafePhoto, SafeVideo } from '../components/SafeMedia'
 import '../styles/tomJerry.css'
 import '../styles/dropzone.css'
 
@@ -337,7 +338,15 @@ export default function TomJerrySection() {
               <div className="tj-shelf-row">
                 {chaosPhotos.map((p, i) => (
                   <div key={p.id} className="tj-wall-frame" style={{ '--tilt': `${i % 2 === 0 ? -2.5 : 2.5}deg` }}>
-                    <img src={p.url} alt={p.caption || 'Tom & Jerry sibling moment'} />
+                    {p.type === 'video' ? (
+                      <SafeVideo src={p.url} controls muted />
+                    ) : (
+                      <SafePhoto
+                        src={p.url}
+                        alt={p.caption || 'Tom & Jerry sibling moment'}
+                        style={{ objectPosition: p.crop?.position || 'center 22%' }}
+                      />
+                    )}
                     <span className="font-hand">{p.caption || 'Certified Chaos Duo 😂'}</span>
                   </div>
                 ))}

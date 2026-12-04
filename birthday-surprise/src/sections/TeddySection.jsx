@@ -4,6 +4,7 @@ import { TEDDY_SECTION_DATA } from '../data/content'
 import { useMedia } from '../context/MediaContext'
 import FloatingDecorations from '../components/FloatingDecorations'
 import SectionDropZone from '../components/SectionDropZone'
+import { SafePhoto, SafeVideo } from '../components/SafeMedia'
 import '../styles/teddy.css'
 import '../styles/dropzone.css'
 
@@ -226,12 +227,12 @@ export default function TeddySection() {
                       whileHover={{ scale: 1.05, rotate: 0 }}
                     >
                       {item.type === 'video' ? (
-                        <video src={item.url} controls muted playsInline />
+                        <SafeVideo src={item.url} controls muted playsInline />
                       ) : (
-                        <img
+                        <SafePhoto
                           src={item.url}
                           alt={item.caption || 'Teddy keepsake'}
-                          style={{ objectPosition: item.crop?.position || 'center center' }}
+                          style={{ objectPosition: item.crop?.position || 'center 22%' }}
                         />
                       )}
                       {item.caption && <p className="font-hand">{item.caption}</p>}

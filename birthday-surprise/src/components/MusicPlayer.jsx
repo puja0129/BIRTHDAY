@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useEffect, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Volume2, VolumeX, Play, Pause, Music } from 'lucide-react'
 import { SITE_CONFIG } from '../data/content'
@@ -13,32 +13,58 @@ export default function MusicPlayer() {
   const [missing, setMissing]   = useState(false)
   const audioRef   = useRef(null)
   const missingRef = useRef(false)
+  const checkedRef = useRef(false)
 
-  useEffect(() => {
-    const audio = new Audio(MY_AUDIO_SRC || SITE_CONFIG.musicSrc)
+  // Lazily verify & load audio only when triggered so SPA /* -> index.html never causes broken audio errors
+  const ensureAudioReady = useCallback(async () => {
+    if (audioRef.current) return audioRef.current
+    if (missingRef.current) return null
+
+    let src = MY_AUDIO_SRC
+    if (!src && SITE_CONFIG.musicSrc && !checkedRef.current) {
+      checkedRef.current = true
+      try {
+        const res = await fetch(SITE_CONFIG.musicSrc, { method: 'HEAD' })
+        const ct = res.headers.get('content-type') || ''
+        if (res.ok && ct.startsWith('audio/')) {
+          src = SITE_CONFIG.musicSrc
+        }
+      } catch {
+        src = null
+      }
+    }
+
+    if (!src) {
+      missingRef.current = true
+      setMissing(true)
+      return null
+    }
+
+    const audio = new Audio(src)
     audio.loop = true
-    audio.volume = 0.35
-    audio.preload = 'none'
+    audio.volume = volume
+    audio.muted = muted
     audio.onerror = () => {
       missingRef.current = true
       setMissing(true)
+      setPlaying(false)
     }
     audioRef.current = audio
+    return audio
+  }, [muted, volume])
 
-    // Start gently only after user clicks "Enter Our Little World"
-    const handleEnterMusic = () => {
-      if (!audioRef.current || missingRef.current) return
-      audioRef.current.play()
+  useEffect(() => {
+    const handleEnterMusic = async () => {
+      const audio = await ensureAudioReady()
+      if (!audio) return
+      audio.play()
         .then(() => {
           setStarted(true)
           setPlaying(true)
         })
-        .catch(() => {
-          // Graceful fallback if no mp3 file yet or browser blocked
-        })
+        .catch(() => {})
     }
 
-    // Pause background music automatically when a Brother Song 30s preview plays
     const handleBrotherSongPlay = () => {
       if (!audioRef.current) return
       audioRef.current.pause()
@@ -50,29 +76,31 @@ export default function MusicPlayer() {
     return () => {
       window.removeEventListener('start-birthday-music', handleEnterMusic)
       window.removeEventListener('brother-song-play', handleBrotherSongPlay)
-      audio.pause()
-      audio.src = ''
+      if (audioRef.current) {
+        audioRef.current.pause()
+        audioRef.current.src = ''
+        audioRef.current = null
+      }
     }
-  }, [])
+  }, [ensureAudioReady])
 
-  const toggle = () => {
-    if (!audioRef.current) return
-    if (!started) {
-      setStarted(true)
+  const toggle = async () => {
+    const audio = await ensureAudioReady()
+    if (!audio) return
+
+    if (!started || !playing) {
       window.dispatchEvent(new CustomEvent('background-music-play'))
-      audioRef.current.play()
-        .then(() => setPlaying(true))
-        .catch(() => setMissing(true))
-      return
-    }
-    if (playing) {
-      audioRef.current.pause()
-      setPlaying(false)
+      audio.play()
+        .then(() => {
+          setStarted(true)
+          setPlaying(true)
+        })
+        .catch(() => {
+          setMissing(true)
+        })
     } else {
-      window.dispatchEvent(new CustomEvent('background-music-play'))
-      audioRef.current.play()
-        .then(() => setPlaying(true))
-        .catch(() => {})
+      audio.pause()
+      setPlaying(false)
     }
   }
 
@@ -106,14 +134,24 @@ export default function MusicPlayer() {
             exit={{ opacity: 0, scale: 0.9, y: 10 }}
           >
             <div className="music-player__row">
-              <button type="button" className="music-player__btn" onClick={toggle} aria-label={playing ? 'Pause' : 'Play'}>
-                {playing ? <Pause size={14} /> : <Play size={14} />}
+              <button
+                type="button"
+                className="music-player__btn"
+                onClick={toggle}
+                aria-label={playing ? 'Pause background music' : 'Play background music'}
+              >
+                {playing ? <Pause size={15} /> : <Play size={15} />}
               </button>
               <span className="music-player__label">
-                {missing ? 'Add background.mp3' : !started ? 'Play music' : playing ? 'Playing ♪' : 'Paused'}
+                {missing ? 'Drop .mp3 in MY/' : !started ? 'Play music' : playing ? 'Playing ♪' : 'Paused'}
               </span>
-              <button type="button" className="music-player__btn" onClick={toggleMute} aria-label="Toggle mute">
-                {muted ? <VolumeX size={14} /> : <Volume2 size={14} />}
+              <button
+                type="button"
+                className="music-player__btn"
+                onClick={toggleMute}
+                aria-label={muted ? 'Unmute music' : 'Mute music'}
+              >
+                {muted ? <VolumeX size={15} /> : <Volume2 size={15} />}
               </button>
             </div>
             <input
@@ -134,9 +172,10 @@ export default function MusicPlayer() {
         type="button"
         className={`music-player__icon-btn ${playing ? 'music-player__icon-btn--playing' : ''}`}
         onClick={() => setExpanded(v => !v)}
-        aria-label="Music controls"
+        aria-label="Toggle music controls"
+        aria-expanded={expanded}
       >
-        <Music size={17} color="#b04a78" />
+        <Music size={18} color="#b04a78" />
       </button>
     </motion.div>
   )

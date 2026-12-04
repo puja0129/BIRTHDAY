@@ -28,6 +28,15 @@ export default function RemindsMeSection() {
   const [adding, setAdding]             = useState(false)
   const [draft, setDraft] = useState({ icon: '✨', title: '', category: 'Moments', memory: '', surpriseNote: '' })
 
+  useEffect(() => {
+    if (!adding) return
+    const onKey = (e) => {
+      if (e.key === 'Escape') setAdding(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [adding])
+
   const allItems = useMemo(() => [...REMINDS_ME_BOARD, ...customItems], [customItems])
   const filteredItems = useMemo(
     () => (category === 'All' ? allItems : allItems.filter(it => it.category === category)),

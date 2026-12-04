@@ -1,7 +1,7 @@
 .rm-section {
   background: linear-gradient(155deg, #fff5ef 0%, #f7f1ff 50%, #e9fbf4 100%);
   position: relative;
-  overflow: hidden;
+  overflow-x: clip;
 }
 
 .rm-deco {
@@ -28,7 +28,8 @@
 }
 
 .rm-filter-btn {
-  padding: 0.45rem 0.92rem;
+  min-height: 44px;
+  padding: 0.45rem 0.95rem;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.9);
   border: 1.5px solid rgba(232, 111, 156, 0.22);

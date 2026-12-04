@@ -3,7 +3,7 @@
   top: 0; left: 0; right: 0;
   z-index: 120;
   transition: background 0.35s ease, box-shadow 0.35s ease, backdrop-filter 0.35s ease;
-  padding: 0 1.25rem;
+  padding: env(safe-area-inset-top) 1.25rem 0;
 }
 
 .nav__progress {
@@ -86,8 +86,12 @@
 .nav__burger {
   display: none;
   flex-direction: column;
+  align-items: center;
+  justify-content: center;
   gap: 5px;
-  background: rgba(255, 255, 255, 0.85);
+  min-width: 44px;
+  min-height: 44px;
+  background: rgba(255, 255, 255, 0.9);
   border: 1px solid rgba(232, 111, 156, 0.24);
   border-radius: 10px;
   cursor: pointer;
@@ -123,7 +127,10 @@
 }
 
 .nav__mobile-link {
-  padding: 0.75rem 1.5rem;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.65rem 1.5rem;
   text-decoration: none;
   color: #4c372d;
   font-size: 0.92rem;
@@ -142,4 +149,9 @@
 @media (max-width: 1180px) {
   .nav__links { display: none; }
   .nav__burger { display: flex; }
+}
+
+@media (max-width: 420px) {
+  .nav { padding: env(safe-area-inset-top) 0.75rem 0; }
+  .nav__logo { font-size: 1.08rem; }
 }

@@ -1,7 +1,7 @@
 .countdown-section {
   background: linear-gradient(135deg, #fff5c8 0%, #ffe6ef 48%, #e2f5ff 100%);
   position: relative;
-  overflow: hidden;
+  overflow-x: clip;
   padding-top: 6.5rem;
 }
 

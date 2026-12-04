@@ -1,6 +1,6 @@
 .birthday-section {
   background: linear-gradient(155deg, #dff8ec 0%, #e4f1ff 38%, #ffe7f3 72%, #fff5cf 100%);
-  overflow: hidden;
+  overflow-x: clip;
   position: relative;
 }
 
@@ -13,9 +13,22 @@
 
 .birthday-canvas {
   width: 100%;
-  height: 46vh;
-  min-height: 300px;
+  height: 44svh;
+  min-height: 270px;
   max-height: 430px;
+}
+
+.birthday-canvas-inner {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.birthday-canvas-fallback {
+  font-size: 3.4rem;
+  letter-spacing: 0.45rem;
 }
 
 .birthday-content {

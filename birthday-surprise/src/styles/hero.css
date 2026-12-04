@@ -5,9 +5,9 @@
 .hero {
   position: relative;
   width: 100%;
-  min-height: 100vh;
+  min-height: 100svh;
   overflow-x: clip;
-  padding: 4.5rem 1.25rem 3.5rem;
+  padding: calc(4.2rem + env(safe-area-inset-top)) 1.25rem 3.5rem;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -102,6 +102,56 @@
   width: 100%;
   height: 270px;
   cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hero-envelope-fallback {
+  position: relative;
+  width: min(260px, 86vw);
+  height: 162px;
+  border-radius: 18px;
+  background: linear-gradient(155deg, #fff1f7 0%, #ffe0ec 100%);
+  border: 2px solid #ffffff;
+  box-shadow: 0 16px 36px rgba(232, 111, 156, 0.22);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  cursor: pointer;
+  transition: transform 0.3s ease;
+}
+
+.hero-envelope-fallback:hover,
+.hero-envelope-fallback--open {
+  transform: translateY(-4px) scale(1.03);
+}
+
+.hero-envelope-fallback__flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 50%;
+  background: linear-gradient(180deg, #ffe2ee, rgba(255, 240, 247, 0.3));
+  clip-path: polygon(0 0, 100% 0, 50% 85%);
+  border-radius: 16px 16px 0 0;
+}
+
+.hero-envelope-fallback__seal {
+  position: relative;
+  z-index: 2;
+  font-size: 2.3rem;
+}
+
+.hero-envelope-fallback__text {
+  position: relative;
+  z-index: 2;
+  font-size: 1.2rem;
+  color: #b04a78;
+  font-weight: 600;
 }
 
 .hero__envelope-pill {
@@ -461,10 +511,34 @@
 }
 
 @media (max-width: 600px) {
-  .hero { padding: 4.2rem 0.95rem 2.8rem; }
-  .hero__canvas { height: 220px; }
-  .hero__card { padding: 1.45rem 1.1rem; border-radius: 24px; }
+  .hero { padding: calc(3.8rem + env(safe-area-inset-top)) 0.9rem 2.6rem; }
+  .hero__canvas { height: 210px; }
+  .hero__envelope-pill {
+    min-height: 44px;
+    max-width: 100%;
+    white-space: normal;
+    line-height: 1.35;
+    padding: 0.55rem 1rem;
+  }
+  .hero__card { padding: 1.35rem 1rem; border-radius: 22px; }
   .hero__story-body { font-size: 0.88rem; padding: 0.85rem 0.9rem; }
-  .hero-polaroid { width: calc(50% - 0.65rem); min-width: 138px; padding: 7px 7px 11px; }
+  .hero__enter-btn {
+    width: 100%;
+    max-width: 310px;
+    min-height: 48px;
+    padding: 0.85rem 1.35rem;
+    font-size: 0.92rem;
+  }
+  .hero__cards-orbit { gap: 0.78rem; }
+  .hero-polaroid { width: calc(50% - 0.42rem); min-width: 0; padding: 7px 7px 11px; }
   .hero-polaroid__caption { font-size: 0.92rem; }
+}
+
+@media (max-width: 350px) {
+  .hero-polaroid { width: 100%; max-width: 245px; }
+}
+
+@media (max-height: 540px) and (orientation: landscape) {
+  .hero { padding: 2.5rem 1rem 2rem; }
+  .hero__canvas { height: 175px; }
 }

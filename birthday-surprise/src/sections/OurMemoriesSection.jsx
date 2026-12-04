@@ -5,6 +5,7 @@ import { OUR_MEMORIES_SPREADS } from '../data/content'
 import { useMedia } from '../context/MediaContext'
 import FloatingDecorations from '../components/FloatingDecorations'
 import SectionDropZone from '../components/SectionDropZone'
+import { SafePhoto, SafeVideo } from '../components/SafeMedia'
 import '../styles/ourMemories.css'
 import '../styles/dropzone.css'
 
@@ -19,7 +20,7 @@ function MemoryMediaTile({ item, className = '', onClick, playVideoControls = fa
   return (
     <div className={`om-media-tile ${className}`} onClick={onClick}>
       {item.type === 'video' ? (
-        <video
+        <SafeVideo
           src={item.url}
           controls={playVideoControls}
           muted={!playVideoControls}
@@ -27,11 +28,10 @@ function MemoryMediaTile({ item, className = '', onClick, playVideoControls = fa
           className="om-media-el"
         />
       ) : (
-        <img
+        <SafePhoto
           src={item.url}
           alt={item.caption || item.name || 'Our memory'}
           className="om-media-el"
-          loading="lazy"
           style={{ objectPosition: item.crop?.position || 'center 22%' }}
         />
       )}
@@ -105,6 +105,15 @@ export default function OurMemoriesSection() {
     }, 3400)
     return () => clearTimeout(id)
   }, [mode, autoPlay, safeSlide, activeSlide, memoryMedia.length])
+
+  useEffect(() => {
+    if (!lightboxItem) return
+    const onKey = (e) => {
+      if (e.key === 'Escape') setLightbox(null)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [lightboxItem])
 
   const handleQuickUpload = async (e) => {
     const files = e.target.files
@@ -317,7 +326,7 @@ export default function OurMemoriesSection() {
                       transition={{ duration: 0.35 }}
                     >
                       {activeSlide.type === 'video' ? (
-                        <video
+                        <SafeVideo
                           src={activeSlide.url}
                           controls
                           autoPlay={autoPlay}
@@ -325,7 +334,7 @@ export default function OurMemoriesSection() {
                           className="om-slide-media"
                         />
                       ) : (
-                        <img
+                        <SafePhoto
                           src={activeSlide.url}
                           alt={activeSlide.caption || 'Memory slide'}
                           className="om-slide-media"
@@ -376,9 +385,9 @@ export default function OurMemoriesSection() {
                         onClick={() => setSlideIdx(idx)}
                       >
                         {m.type === 'video' ? (
-                          <video src={m.url} muted />
+                          <SafeVideo src={m.url} muted />
                         ) : (
-                          <img src={m.url} alt="" />
+                          <SafePhoto src={m.url} alt="" />
                         )}
                       </button>
                     ))}
@@ -443,14 +452,14 @@ export default function OurMemoriesSection() {
               onClick={e => e.stopPropagation()}
             >
               {lightboxItem.type === 'video' ? (
-                <video src={lightboxItem.url} controls autoPlay className="lightbox__img" />
+                <SafeVideo src={lightboxItem.url} controls autoPlay className="lightbox__img" />
               ) : (
-                <img src={lightboxItem.url} alt={lightboxItem.caption} className="lightbox__img" />
+                <SafePhoto src={lightboxItem.url} alt={lightboxItem.caption || 'Memory'} className="lightbox__img" priority />
               )}
               <div className="lightbox__meta">
                 <p className="lightbox__caption">{lightboxItem.caption || lightboxItem.name || 'Our Memory'}</p>
               </div>
-              <button type="button" className="lightbox__close" onClick={() => setLightbox(null)}>✕</button>
+              <button type="button" className="lightbox__close" onClick={() => setLightbox(null)} aria-label="Close lightbox">✕</button>
             </motion.div>
           </motion.div>
         )}

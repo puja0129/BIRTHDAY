@@ -3,6 +3,7 @@ import { YE_KAISA_RISHTA_DATA } from '../data/content'
 import { useMedia } from '../context/MediaContext'
 import FloatingDecorations from '../components/FloatingDecorations'
 import SectionDropZone from '../components/SectionDropZone'
+import { SafePhoto, SafeVideo } from '../components/SafeMedia'
 import '../styles/yeKaisaRishta.css'
 import '../styles/dropzone.css'
 
@@ -220,9 +221,9 @@ export default function YeKaisaRishtaSection() {
                     whileHover={{ scale: 1.04, rotate: 0 }}
                   >
                     {item.type === 'video' ? (
-                      <video src={item.url} controls muted playsInline />
+                      <SafeVideo src={item.url} controls muted playsInline />
                     ) : (
-                      <img
+                      <SafePhoto
                         src={item.url}
                         alt={item.caption || 'Our bond'}
                         style={{ objectPosition: item.crop?.position || 'center 22%' }}

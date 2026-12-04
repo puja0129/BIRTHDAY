@@ -6,7 +6,7 @@
  */
 
 const IMAGE_GLOB = import.meta.glob(
-  '/MY/**/*.{jpg,jpeg,png,webp,gif,avif,bmp,JPG,JPEG,PNG,WEBP,GIF,AVIF,BMP}',
+  '/MY/**/*.{jpg,jpeg,png,webp,gif,avif,bmp,jfif,JPG,JPEG,PNG,WEBP,GIF,AVIF,BMP,JFIF}',
   { eager: true, query: '?url', import: 'default' }
 )
 

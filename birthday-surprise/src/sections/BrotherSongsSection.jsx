@@ -8,6 +8,7 @@ import { BROTHER_SONGS_STARTER } from '../data/content'
 import { MY_AUDIO_FILES } from '../data/myMedia'
 import { useMedia } from '../context/MediaContext'
 import FloatingDecorations from '../components/FloatingDecorations'
+import { SafePhoto } from '../components/SafeMedia'
 import '../styles/brotherSongs.css'
 
 const PREVIEW_LIMIT_SEC = 30
@@ -137,7 +138,7 @@ function SongCardArtwork({ song, isPlaying, coverPhoto }) {
         <span className="bs-art-tape" aria-hidden="true" />
         <div className="bs-polaroid-img">
           {coverPhoto ? (
-            <img src={coverPhoto} alt={song.title} />
+            <SafePhoto src={coverPhoto} alt={song.title} fallbackEmoji="🎶" />
           ) : (
             <div className="bs-polaroid-emoji">🎶</div>
           )}
@@ -156,7 +157,7 @@ function SongCardArtwork({ song, isPlaying, coverPhoto }) {
     return (
       <div className="bs-art bs-art--cd">
         <div className={`bs-cd-disc ${isPlaying ? 'bs-spin-slow' : ''}`}>
-          {coverPhoto && <img src={coverPhoto} alt={song.title} className="bs-cd-cover-hint" />}
+          {coverPhoto && <SafePhoto src={coverPhoto} alt={song.title} className="bs-cd-cover-hint" fallbackEmoji="💿" />}
           <span className="bs-cd-hole" />
         </div>
       </div>
@@ -188,7 +189,7 @@ function SongCardArtwork({ song, isPlaying, coverPhoto }) {
     <div className="bs-art bs-art--vinyl">
       <div className="bs-vinyl-sleeve">
         {coverPhoto ? (
-          <img src={coverPhoto} alt={song.title} />
+          <SafePhoto src={coverPhoto} alt={song.title} fallbackEmoji="💿" />
         ) : (
           <Disc size={28} color={song.accent || '#e86f9c'} />
         )}
@@ -492,6 +493,15 @@ export default function BrotherSongsSection() {
       stopAllEngines()
     }
   }, [stopAllEngines])
+
+  useEffect(() => {
+    if (!modalOpen) return
+    const onKey = (e) => {
+      if (e.key === 'Escape') setModalOpen(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [modalOpen])
 
   const handleTogglePlayPause = (idx = currentIdx) => {
     if (idx !== currentIdx) {

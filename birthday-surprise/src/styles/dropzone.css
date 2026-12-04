@@ -56,8 +56,12 @@
 .section-drop-zone__add-btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.45rem;
-  padding: 0.5rem 1.05rem;
+  min-height: 44px;
+  max-width: 100%;
+  text-align: center;
+  padding: 0.55rem 1.05rem;
   border-radius: 999px;
   border: 1.5px dashed rgba(154, 126, 224, 0.45);
   background: rgba(255, 255, 255, 0.72);
@@ -79,9 +83,11 @@
 
 .section-drop-zone__toast {
   position: fixed;
-  bottom: 1.5rem;
+  bottom: calc(5.2rem + env(safe-area-inset-bottom));
   left: 50%;
   transform: translateX(-50%);
+  max-width: calc(100vw - 2rem);
+  text-align: center;
   z-index: 600;
   background: linear-gradient(135deg, #ff8eb8, #a48ee6);
   color: #fff;

@@ -1,6 +1,6 @@
 .timeline-section {
   background: linear-gradient(180deg, #effcf4 0%, #f9f3ff 52%, #fff3f7 100%);
-  overflow: hidden;
+  overflow-x: clip;
   position: relative;
 }
 
@@ -165,20 +165,22 @@
 }
 
 @media (max-width: 768px) {
-  .timeline-line { left: 1.35rem; }
+  .timeline-line { left: 1.05rem; }
   .timeline-entry,
   .timeline-entry--left,
   .timeline-entry--right {
-    width: calc(100% - 4.1rem);
-    margin-left: 4.1rem;
+    width: calc(100% - 3rem);
+    margin-left: 3rem;
     flex-direction: row;
     align-self: unset;
   }
   .timeline-dot {
     position: absolute;
-    left: -3.7rem;
-    top: 0;
-    width: 40px;
-    height: 40px;
+    left: -3.02rem;
+    top: 0.25rem;
+    width: 34px;
+    height: 34px;
   }
+  .timeline-dot__emoji { font-size: 1rem; }
+  .timeline-card { padding: 1.1rem 1rem; }
 }

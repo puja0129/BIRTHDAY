@@ -254,9 +254,11 @@ export function useMediaStore() {
         })
 
         // 4. Optional static manifest in public/memories/media-manifest.json
+        // Guard content-type because SPA /* -> /index.html redirects return 200 HTML for missing JSON
         try {
-          const res = await fetch('/memories/media-manifest.json')
-          if (res.ok) {
+          const res = await fetch('/memories/media-manifest.json', { cache: 'no-cache' })
+          const contentType = res.headers.get('content-type') || ''
+          if (res.ok && contentType.includes('application/json')) {
             const manifest = await res.json()
             if (Array.isArray(manifest?.items)) {
               manifest.items.forEach(entry => {

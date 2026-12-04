@@ -1,7 +1,7 @@
 .exe-section {
   background: linear-gradient(155deg, #e7f6ff 0%, #f5eeff 52%, #fff0f5 100%);
   position: relative;
-  overflow: hidden;
+  overflow-x: clip;
 }
 
 .exe-deco {
@@ -222,5 +222,10 @@
 @media (max-width: 600px) {
   .exe-stats { padding: 1.25rem; }
   .exe-actions-box { padding: 1rem 1.25rem; }
-  .awards-grid { grid-template-columns: repeat(2, 1fr); }
+  .exe-mode-btn { min-height: 40px; padding: 0.35rem 0.7rem; }
+  .awards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 380px) {
+  .awards-grid { grid-template-columns: 1fr; }
 }

@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback } from 'react'
+import { useState, useRef, useCallback, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   Upload, X, Edit2, Trash2, Grid, Layers, Cloud,
@@ -182,6 +182,7 @@ function MediaCard({ item, onRemove, onUpdate, onAssign, onReplace, onDragStartI
             className="media-card__preview"
             style={{ objectFit: item.crop?.fit || 'cover', objectPosition: item.crop?.position || 'center' }}
             muted
+            preload="none"
           />
         ) : (
           <img
@@ -372,7 +373,7 @@ function SectionView({ section, onPreview }) {
               }}
             >
               {item.type === 'video' ? (
-                <video src={item.url} className="section-view__thumb" muted />
+                <video src={item.url} className="section-view__thumb" muted preload="none" />
               ) : (
                 <img
                   src={item.url}
@@ -450,6 +451,14 @@ export default function MediaManager({ onClose }) {
   const [presetInput, setPresetInput]       = useState(cloudConfig?.uploadPreset || '')
   const [statusNotice, setStatusNotice]     = useState('')
   const importRef = useRef()
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onClose])
 
   const handleUpload = async (files) => {
     setUploading(true)
@@ -542,7 +551,7 @@ export default function MediaManager({ onClose }) {
                 }}
               >
                 {item.type === 'video' ? (
-                  <video src={item.url} muted />
+                  <video src={item.url} muted preload="none" />
                 ) : (
                   <img src={item.url} alt={item.caption || item.name} />
                 )}

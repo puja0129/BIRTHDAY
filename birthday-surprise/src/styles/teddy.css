@@ -5,7 +5,7 @@
 .teddy-section {
   background: linear-gradient(155deg, #fff5ec 0%, #ffeaf3 48%, #f2edff 100%);
   position: relative;
-  overflow: hidden;
+  overflow-x: clip;
 }
 
 .teddy-deco {

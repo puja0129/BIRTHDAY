@@ -4,6 +4,7 @@ import { TIMELINE_MEMORIES, SECTION_COPY } from '../data/content'
 import { useMedia } from '../context/MediaContext'
 import FloatingDecorations from '../components/FloatingDecorations'
 import SectionDropZone from '../components/SectionDropZone'
+import { SafePhoto, SafeVideo } from '../components/SafeMedia'
 import '../styles/timeline.css'
 import '../styles/dropzone.css'
 
@@ -34,12 +35,14 @@ function TimelineEntry({ memory, mediaItem, index, onOpenMedia }) {
             onClick={() => mediaItem && onOpenMedia(mediaItem)}
           >
             {mediaItem?.type === 'video' ? (
-              <video src={mediaItem.url} muted controls playsInline />
+              <SafeVideo src={mediaItem.url} muted controls playsInline />
             ) : (
-              <img
+              <SafePhoto
                 src={mediaItem?.url || memory.image}
                 alt={mediaItem?.caption || memory.title}
-                style={{ objectPosition: mediaItem?.crop?.position || 'center center' }}
+                fallbackEmoji={memory.emoji}
+                fallbackText={memory.date}
+                style={{ objectPosition: mediaItem?.crop?.position || 'center 22%' }}
               />
             )}
             {mediaItem?.caption && (
@@ -65,6 +68,15 @@ export default function TimelineSection() {
     ? explicitStory
     : getSectionOrFallback('story', TIMELINE_MEMORIES.length, 2, 'photo')
   const [activeMedia, setActiveMedia] = useState(null)
+
+  useEffect(() => {
+    if (!activeMedia) return
+    const onKey = (e) => {
+      if (e.key === 'Escape') setActiveMedia(null)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [activeMedia])
 
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] })
   const lineHeight = useTransform(scrollYProgress, [0, 1], ['0%', '100%'])
@@ -124,9 +136,9 @@ export default function TimelineSection() {
                   onClick={() => setActiveMedia(item)}
                 >
                   {item.type === 'video' ? (
-                    <video src={item.url} muted />
+                    <SafeVideo src={item.url} muted />
                   ) : (
-                    <img src={item.url} alt={item.caption || item.name} />
+                    <SafePhoto src={item.url} alt={item.caption || item.name || 'Story memory'} />
                   )}
                   <p className="font-hand">{item.caption || item.title || 'Story moment 🤍'}</p>
                 </motion.div>
@@ -138,18 +150,18 @@ export default function TimelineSection() {
 
       <AnimatePresence>
         {activeMedia && (
-          <motion.div className="lightbox" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setActiveMedia(null)}>
+          <motion.div className="lightbox" role="dialog" aria-modal="true" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setActiveMedia(null)}>
             <motion.div className="lightbox__card glass-card" initial={{ scale: 0.88 }} animate={{ scale: 1 }} exit={{ scale: 0.9 }} onClick={e => e.stopPropagation()}>
               {activeMedia.type === 'video' ? (
-                <video src={activeMedia.url} controls autoPlay className="lightbox__img" />
+                <SafeVideo src={activeMedia.url} controls autoPlay className="lightbox__img" />
               ) : (
-                <img src={activeMedia.url} alt={activeMedia.caption} className="lightbox__img" />
+                <SafePhoto src={activeMedia.url} alt={activeMedia.caption || 'Story memory'} className="lightbox__img" priority />
               )}
               <div className="lightbox__meta">
                 <p className="lightbox__caption">{activeMedia.caption || activeMedia.name}</p>
                 {activeMedia.date && <p className="lightbox__date">{activeMedia.date}</p>}
               </div>
-              <button type="button" className="lightbox__close" onClick={() => setActiveMedia(null)}>✕</button>
+              <button type="button" className="lightbox__close" onClick={() => setActiveMedia(null)} aria-label="Close memory modal">✕</button>
             </motion.div>
           </motion.div>
         )}

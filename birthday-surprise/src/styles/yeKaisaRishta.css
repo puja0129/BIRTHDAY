@@ -5,7 +5,7 @@
 .rishta-section {
   background: linear-gradient(170deg, #fff5df 0%, #ffe9f2 42%, #efe8ff 78%, #e4f3ff 100%);
   position: relative;
-  overflow: hidden;
+  overflow-x: clip;
 }
 
 .rishta-deco {

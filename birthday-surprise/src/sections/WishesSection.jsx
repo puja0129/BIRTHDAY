@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   BIRTHDAY_WISHES,
@@ -9,6 +9,7 @@ import {
 import { useMedia } from '../context/MediaContext'
 import FloatingDecorations from '../components/FloatingDecorations'
 import SectionDropZone from '../components/SectionDropZone'
+import { SafePhoto, SafeVideo } from '../components/SafeMedia'
 import '../styles/wishes.css'
 import '../styles/dropzone.css'
 
@@ -53,14 +54,15 @@ function WishPolaroid({ photo, meta, index, onClick, secondary = false }) {
       <div className="wish-polaroid__frame">
         {src ? (
           photo.type === 'video' ? (
-            <video src={src} className="wish-polaroid__media" muted />
+            <SafeVideo src={src} className="wish-polaroid__media" muted />
           ) : (
-            <img
+            <SafePhoto
               src={src}
               alt={photo.caption || meta.handNote}
               className="wish-polaroid__media"
-              loading="lazy"
-              style={{ objectPosition: photo.crop?.position || 'center center' }}
+              fallbackEmoji={meta.photoPlaceholder}
+              fallbackText={meta.handNote}
+              style={{ objectPosition: photo.crop?.position || 'center 22%' }}
             />
           )
         ) : (
@@ -147,6 +149,15 @@ export default function WishesSection() {
   const wishesPool = getSectionOrFallback('wishes', 12, 3, 'photo')
   const [activePhoto, setActivePhoto] = useState(null)
 
+  useEffect(() => {
+    if (!activePhoto) return
+    const onKey = (e) => {
+      if (e.key === 'Escape') setActivePhoto(null)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [activePhoto])
+
   const photoPool = useMemo(() => {
     const staticPics = GALLERY_PHOTOS.filter(p => p.src).map(p => ({ ...p, url: p.src }))
     const fallback = wishesPool.length > 0 ? wishesPool : (items.length > 0 ? items : staticPics)
@@ -213,9 +224,9 @@ export default function WishesSection() {
             >
               {(activePhoto.url || activePhoto.src) ? (
                 activePhoto.type === 'video' ? (
-                  <video src={activePhoto.url} controls autoPlay className="lightbox__img" />
+                  <SafeVideo src={activePhoto.url} controls autoPlay className="lightbox__img" />
                 ) : (
-                  <img src={activePhoto.url || activePhoto.src} alt={activePhoto.caption} className="lightbox__img" />
+                  <SafePhoto src={activePhoto.url || activePhoto.src} alt={activePhoto.caption || 'Wish memory'} className="lightbox__img" priority />
                 )
               ) : (
                 <div className="lightbox__placeholder">
@@ -227,7 +238,7 @@ export default function WishesSection() {
                 <p className="lightbox__caption">{activePhoto.caption || activePhoto.name || 'Birthday memory 🤍'}</p>
                 {activePhoto.date && <p className="lightbox__date">{activePhoto.date}</p>}
               </div>
-              <button type="button" className="lightbox__close" onClick={() => setActivePhoto(null)}>✕</button>
+              <button type="button" className="lightbox__close" onClick={() => setActivePhoto(null)} aria-label="Close wish memory">✕</button>
             </motion.div>
           </motion.div>
         )}

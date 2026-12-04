@@ -1,7 +1,7 @@
 .sc-section {
   background: linear-gradient(155deg, #fffdf0 0%, #fff0f6 52%, #e9f5ff 100%);
   position: relative;
-  overflow: hidden;
+  overflow-x: clip;
 }
 
 .sc-halftone {
@@ -278,7 +278,7 @@
 }
 
 .sc-photo-card {
-  width: 230px;
+  width: min(230px, 100%);
   background: #ffffff;
   border: 2.5px solid #2d1a14;
   border-radius: 16px;
@@ -306,4 +306,12 @@
   .sc-comic-grid { grid-template-columns: 1fr; }
   .sc-panel--wide { grid-column: auto; }
   .sc-mixer-strip { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 480px) {
+  .sc-masthead { padding: 1rem 0.95rem; box-shadow: 4px 5px 0 #2d1a14; }
+  .sc-panel { padding: 1rem; box-shadow: 4px 4px 0 #2d1a14; }
+  .sc-mixer { padding: 1rem; box-shadow: 4px 4px 0 #9a7ee0; }
+  .sc-bubble { max-width: 94%; }
+  .sc-shuffle-btn { min-height: 44px; width: 100%; justify-content: center; }
 }

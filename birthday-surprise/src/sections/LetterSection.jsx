@@ -7,6 +7,9 @@ import { BIRTHDAY_LETTER, SECTION_COPY } from '../data/content'
 import { useMedia } from '../context/MediaContext'
 import FloatingDecorations from '../components/FloatingDecorations'
 import SectionDropZone from '../components/SectionDropZone'
+import { SafePhoto, SafeVideo } from '../components/SafeMedia'
+import { NearViewportCanvas } from '../components/DeferredRender'
+import SectionErrorBoundary from '../components/SectionErrorBoundary'
 import '../styles/letter.css'
 import '../styles/dropzone.css'
 
@@ -112,16 +115,31 @@ export default function LetterSection() {
 
         {/* 3D Pastel Envelope */}
         <div className="letter-canvas" onClick={handleEnvelopeClick}>
-          <Canvas camera={{ position: [0, 0, 5.6], fov: 48 }} gl={{ antialias: true, alpha: true }}>
-            <ambientLight intensity={1.1} color="#fff9fd" />
-            <directionalLight position={[4, 5, 4]} intensity={0.85} color="#fff3dc" />
-            <Suspense fallback={null}>
-              <Float speed={1.2} floatIntensity={0.4} rotationIntensity={0.14}>
-                <PastelEnvelope3D opened={step !== 'sealed'} onClick={handleEnvelopeClick} />
-              </Float>
-              <Sparkles count={45} scale={9} size={1.6} speed={0.35} color="#f59fc3" opacity={0.55} />
-            </Suspense>
-          </Canvas>
+          <SectionErrorBoundary
+            fallback={
+              <button type="button" className="letter-canvas-fallback" onClick={handleEnvelopeClick}>
+                💌 {step === 'sealed' ? 'Tap to open letter' : 'Letter Opened! ✨'}
+              </button>
+            }
+          >
+            <NearViewportCanvas
+              className="letter-canvas-inner"
+              fallback={
+                <div className="letter-canvas-fallback">💌 Tap below to open Puju&apos;s letter</div>
+              }
+            >
+              <Canvas dpr={[1, 1.5]} camera={{ position: [0, 0, 5.6], fov: 48 }} gl={{ antialias: true, alpha: true }}>
+                <ambientLight intensity={1.1} color="#fff9fd" />
+                <directionalLight position={[4, 5, 4]} intensity={0.85} color="#fff3dc" />
+                <Suspense fallback={null}>
+                  <Float speed={1.2} floatIntensity={0.4} rotationIntensity={0.14}>
+                    <PastelEnvelope3D opened={step !== 'sealed'} onClick={handleEnvelopeClick} />
+                  </Float>
+                  <Sparkles count={36} scale={9} size={1.6} speed={0.35} color="#f59fc3" opacity={0.55} />
+                </Suspense>
+              </Canvas>
+            </NearViewportCanvas>
+          </SectionErrorBoundary>
         </div>
 
         {step === 'sealed' && (
@@ -157,9 +175,13 @@ export default function LetterSection() {
                       >
                         <span className="letter-side-polaroid__tape" />
                         {item.type === 'video' ? (
-                          <video src={item.url} muted controls />
+                          <SafeVideo src={item.url} muted controls />
                         ) : (
-                          <img src={item.url} alt={item.caption || 'Memory'} />
+                          <SafePhoto
+                            src={item.url}
+                            alt={item.caption || 'Letter memory'}
+                            style={{ objectPosition: item.crop?.position || 'center 22%' }}
+                          />
                         )}
                         <p className="font-hand">{item.caption || item.title || 'For us 🤍'}</p>
                       </div>

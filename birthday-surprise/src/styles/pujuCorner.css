@@ -1,7 +1,7 @@
 .corner-section {
   background: linear-gradient(155deg, #fff6cf 0%, #ffe8f3 48%, #e4f8f5 100%);
   position: relative;
-  overflow: hidden;
+  overflow-x: clip;
 }
 
 .corner-deco {

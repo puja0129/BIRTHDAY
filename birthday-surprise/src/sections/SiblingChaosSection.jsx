@@ -5,6 +5,7 @@ import { SIBLING_CHAOS_PANELS, CHAOS_MIXER_PRESETS } from '../data/content'
 import { useMedia } from '../context/MediaContext'
 import FloatingDecorations from '../components/FloatingDecorations'
 import SectionDropZone from '../components/SectionDropZone'
+import { SafePhoto, SafeVideo } from '../components/SafeMedia'
 import '../styles/siblingChaos.css'
 import '../styles/dropzone.css'
 
@@ -166,7 +167,15 @@ export default function SiblingChaosSection() {
               {chaosSnapshots.map((item, idx) => (
                 <div key={item.id} className="sc-photo-card" style={{ '--tilt': `${idx % 2 === 0 ? -1.5 : 1.5}deg` }}>
                   <span className="sc-issue-tag">EVIDENCE #{idx + 1}</span>
-                  <img src={item.url} alt={item.caption || 'Sibling chaos'} />
+                  {item.type === 'video' ? (
+                    <SafeVideo src={item.url} controls muted />
+                  ) : (
+                    <SafePhoto
+                      src={item.url}
+                      alt={item.caption || 'Sibling chaos'}
+                      style={{ objectPosition: item.crop?.position || 'center 22%' }}
+                    />
+                  )}
                   <p className="font-hand">&ldquo;{item.caption || 'No regrets 😂'}&rdquo;</p>
                 </div>
               ))}

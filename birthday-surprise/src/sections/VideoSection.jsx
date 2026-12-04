@@ -5,6 +5,7 @@ import { VIDEOS, SECTION_COPY } from '../data/content'
 import { useMedia } from '../context/MediaContext'
 import SectionDropZone from '../components/SectionDropZone'
 import FloatingDecorations from '../components/FloatingDecorations'
+import { SafePhoto, SafeVideo } from '../components/SafeMedia'
 import '../styles/videos.css'
 import '../styles/dropzone.css'
 
@@ -21,9 +22,9 @@ function VideoThumb({ video, index, onClick, isMediaItem }) {
     >
       <div className="video-thumb__media-wrap">
         {video.thumbnail || (isMediaItem && video.type === 'photo') ? (
-          <img src={video.thumbnail || video.url} alt={video.caption} className="video-thumb__img" />
+          <SafePhoto src={video.thumbnail || video.url} alt={video.caption || 'Video thumbnail'} className="video-thumb__img" />
         ) : video.url || video.src ? (
-          <video src={video.url || video.src} className="video-thumb__img" muted />
+          <SafeVideo src={video.url || video.src} className="video-thumb__img" muted preload="metadata" />
         ) : (
           <div className="video-thumb__placeholder">
             <span>{video.placeholder || '🎬'}</span>
@@ -57,6 +58,18 @@ export default function VideoSection() {
   const [montageOpen, setMontageOpen] = useState(false)
   const [montageIdx, setMontageIdx]   = useState(0)
   const [montagePlay, setMontagePlay] = useState(true)
+
+  useEffect(() => {
+    if (!activeVideo && !montageOpen) return
+    const onKey = (e) => {
+      if (e.key === 'Escape') {
+        setActiveVideo(null)
+        setMontageOpen(false)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [activeVideo, montageOpen])
 
   const playableItems = useMemo(() => {
     const statics = VIDEOS.filter(v => v.src).map(v => ({ ...v, url: v.src, type: 'video' }))
@@ -150,14 +163,14 @@ export default function VideoSection() {
               onClick={e => e.stopPropagation()}
             >
               {activeVideo.type === 'photo' ? (
-                <img src={activeVideo.src} alt={activeVideo.caption} className="video-modal__player" />
+                <SafePhoto src={activeVideo.src} alt={activeVideo.caption || 'Memory photo'} className="video-modal__player" priority />
               ) : (
-                <video src={activeVideo.src} controls autoPlay className="video-modal__player" />
+                <SafeVideo src={activeVideo.src} controls autoPlay className="video-modal__player" />
               )}
               <div className="video-modal__meta">
                 <p className="font-hand">{activeVideo.caption || activeVideo.title || activeVideo.name}</p>
               </div>
-              <button type="button" className="lightbox__close" onClick={() => setActiveVideo(null)}>✕</button>
+              <button type="button" className="lightbox__close" onClick={() => setActiveVideo(null)} aria-label="Close video modal">✕</button>
             </motion.div>
           </motion.div>
         )}
@@ -191,7 +204,7 @@ export default function VideoSection() {
                     className="montage-frame"
                   >
                     {playableItems[montageIdx].type === 'video' ? (
-                      <video
+                      <SafeVideo
                         src={playableItems[montageIdx].url || playableItems[montageIdx].src}
                         controls
                         autoPlay={montagePlay}
@@ -199,10 +212,11 @@ export default function VideoSection() {
                         className="video-modal__player"
                       />
                     ) : (
-                      <img
+                      <SafePhoto
                         src={playableItems[montageIdx].url || playableItems[montageIdx].src}
-                        alt={playableItems[montageIdx].caption}
+                        alt={playableItems[montageIdx].caption || 'Montage photo'}
                         className="video-modal__player"
+                        priority
                       />
                     )}
                   </motion.div>

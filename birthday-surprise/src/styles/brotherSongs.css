@@ -1,7 +1,7 @@
 .bsongs-section {
   background: linear-gradient(150deg, #faf0ff 0%, #fff1f7 48%, #eefbf9 100%);
   position: relative;
-  overflow: hidden;
+  overflow-x: clip;
 }
 
 .bsongs-deco {
@@ -757,11 +757,25 @@
 }
 
 @media (max-width: 680px) {
+  .bs-console { padding: 1.1rem 1rem; }
   .bs-console__player-row {
     grid-template-columns: 1fr;
     gap: 0.85rem;
+    padding: 0.85rem;
   }
   .bs-transport { justify-content: center; }
+  .bs-ctrl-btn { width: 44px; height: 44px; }
+  .bs-play-main { width: 50px; height: 50px; }
+  .bs-progress-track { height: 14px; }
+  .bs-card__play { min-height: 44px; }
+  .bs-setting-pill { min-height: 40px; }
+  .bs-volume-wrap { justify-content: center; }
   .bs-grid { grid-template-columns: 1fr; max-width: 440px; }
   .bs-field-row { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 380px) {
+  .bs-vinyl-sleeve { width: 92px; height: 92px; transform: translateX(-14px); }
+  .bs-vinyl-record { width: 88px; height: 88px; }
+  .bs-console__top { gap: 0.7rem; }
 }

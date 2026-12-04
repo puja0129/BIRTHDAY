@@ -8,6 +8,9 @@ import { SECTION_COPY, BEFORE_YOU_LEAVE } from '../data/content'
 import { useMedia } from '../context/MediaContext'
 import FloatingDecorations from '../components/FloatingDecorations'
 import SectionDropZone from '../components/SectionDropZone'
+import { SafePhoto, SafeVideo } from '../components/SafeMedia'
+import { NearViewportCanvas } from '../components/DeferredRender'
+import SectionErrorBoundary from '../components/SectionErrorBoundary'
 import '../styles/birthday.css'
 import '../styles/dropzone.css'
 
@@ -170,6 +173,15 @@ export default function BirthdaySection() {
     return () => clearTimeout(timer)
   }, [montageOpen, montagePlay, montageIdx, montagePool])
 
+  useEffect(() => {
+    if (!montageOpen) return
+    const onKey = (e) => {
+      if (e.key === 'Escape') setMontageOpen(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [montageOpen])
+
   const blowCandles = () => {
     setCandlesOut(true)
     setTimeout(() => {
@@ -232,24 +244,28 @@ export default function BirthdaySection() {
           <p className="section-subtitle">{SECTION_COPY.birthday.subtitle}</p>
         </motion.div>
 
-        {/* Colourful 3D Pastel Cake */}
+        {/* Colourful 3D Pastel Cake — mounts near viewport with WebGL fallback */}
         <div className="birthday-canvas">
-          <Canvas camera={{ position: [0, 1.35, 5.7], fov: 48 }} gl={{ antialias: true, alpha: true }}>
-            <ambientLight intensity={1.1} color="#fff9fd" />
-            <directionalLight position={[4, 6, 4]} intensity={0.95} color="#fff2d6" />
-            <pointLight position={[-4, 2, 3]} intensity={0.6} color="#ffafd2" />
-            <pointLight position={[4, 2, 3]}  intensity={0.6} color="#9fd5ff" />
-            <Suspense fallback={null}>
-              <Float speed={0.9} floatIntensity={0.22} rotationIntensity={0.08}>
-                <CakeScene candlesOut={candlesOut} />
-              </Float>
-              <PartyBalloon position={[-2.6, 1.2, -1.2]} color="#ff9ec4" speed={1.1} />
-              <PartyBalloon position={[2.6, 1.3, -1.2]}  color="#9cd4ff" speed={1.2} />
-              <PartyBalloon position={[-1.9, 1.9, -2.0]} color="#ffe28a" speed={0.95} />
-              <PartyBalloon position={[2.0, 2.0, -2.0]}  color="#b7f0d4" speed={1.05} />
-              <Sparkles count={confetti ? 95 : 45} scale={10} size={2} speed={0.7} color="#f59fc3" opacity={0.7} />
-            </Suspense>
-          </Canvas>
+          <SectionErrorBoundary fallback={<div className="birthday-canvas-fallback">🎂🥳🎉</div>}>
+            <NearViewportCanvas className="birthday-canvas-inner" fallback={<div className="birthday-canvas-fallback">🎂✨🎉</div>}>
+              <Canvas dpr={[1, 1.5]} camera={{ position: [0, 1.35, 5.7], fov: 48 }} gl={{ antialias: true, alpha: true }}>
+                <ambientLight intensity={1.1} color="#fff9fd" />
+                <directionalLight position={[4, 6, 4]} intensity={0.95} color="#fff2d6" />
+                <pointLight position={[-4, 2, 3]} intensity={0.6} color="#ffafd2" />
+                <pointLight position={[4, 2, 3]}  intensity={0.6} color="#9fd5ff" />
+                <Suspense fallback={null}>
+                  <Float speed={0.9} floatIntensity={0.22} rotationIntensity={0.08}>
+                    <CakeScene candlesOut={candlesOut} />
+                  </Float>
+                  <PartyBalloon position={[-2.6, 1.2, -1.2]} color="#ff9ec4" speed={1.1} />
+                  <PartyBalloon position={[2.6, 1.3, -1.2]}  color="#9cd4ff" speed={1.2} />
+                  <PartyBalloon position={[-1.9, 1.9, -2.0]} color="#ffe28a" speed={0.95} />
+                  <PartyBalloon position={[2.0, 2.0, -2.0]}  color="#b7f0d4" speed={1.05} />
+                  <Sparkles count={confetti ? 85 : 38} scale={10} size={2} speed={0.7} color="#f59fc3" opacity={0.7} />
+                </Suspense>
+              </Canvas>
+            </NearViewportCanvas>
+          </SectionErrorBoundary>
         </div>
 
         <SectionDropZone sectionId="birthday" label="Birthday Surprise">
@@ -334,9 +350,13 @@ export default function BirthdaySection() {
                     whileHover={{ scale: 1.06, rotate: 0 }}
                   >
                     {item.type === 'video' ? (
-                      <video src={item.url} controls muted playsInline />
+                      <SafeVideo src={item.url} controls muted playsInline />
                     ) : (
-                      <img src={item.url} alt={item.caption || 'Birthday memory'} />
+                      <SafePhoto
+                        src={item.url}
+                        alt={item.caption || 'Birthday memory'}
+                        style={{ objectPosition: item.crop?.position || 'center 22%' }}
+                      />
                     )}
                     <p className="font-hand">{item.caption || item.title || '5 December ❤️'}</p>
                   </motion.div>
@@ -421,7 +441,7 @@ export default function BirthdaySection() {
               onClick={e => e.stopPropagation()}
             >
               {montagePool[montageIdx].type === 'video' ? (
-                <video
+                <SafeVideo
                   src={montagePool[montageIdx].url}
                   controls
                   autoPlay={montagePlay}
@@ -429,10 +449,11 @@ export default function BirthdaySection() {
                   className="lightbox__img"
                 />
               ) : (
-                <img
+                <SafePhoto
                   src={montagePool[montageIdx].url}
-                  alt={montagePool[montageIdx].caption}
+                  alt={montagePool[montageIdx].caption || 'Birthday memory'}
                   className="lightbox__img"
+                  priority
                 />
               )}
               <div className="lightbox__meta">

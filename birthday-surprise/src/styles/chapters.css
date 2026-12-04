@@ -1,6 +1,6 @@
 .chapters-section {
   background: linear-gradient(180deg, #fff5eb 0%, #fff0f8 50%, #eef9ff 100%);
-  overflow: hidden;
+  overflow-x: clip;
   position: relative;
 }
 
@@ -372,10 +372,17 @@
   font-weight: 600;
 }
 
-@media (max-width: 600px) {
-  .chapters-grid { grid-template-columns: 1fr 1fr; gap: 1rem; }
+@media (max-width: 640px) {
+  .chapters-grid { grid-template-columns: 1fr 1fr; gap: 0.95rem; }
   .chapter-card__inner { padding: 1.15rem; }
-  .chapter-modal__inner { max-height: 92vh; border-radius: 22px; }
+  .chapter-modal__inner { max-height: 90svh; border-radius: 22px; }
   .day-entry { grid-template-columns: 74px 1fr; }
   .day-entry__label { display: none; }
+}
+
+@media (max-width: 460px) {
+  .chapters-grid { grid-template-columns: 1fr; gap: 1.15rem; }
+  .chapter-modal__header { padding: 1rem 1rem 0; }
+  .chapter-modal__title, .chapter-modal__subtitle { padding-left: 1rem; padding-right: 1rem; }
+  .chapter-modal__body { padding: 0 1rem 1.4rem; }
 }

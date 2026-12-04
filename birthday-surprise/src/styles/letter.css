@@ -1,6 +1,6 @@
 .letter-section {
   background: linear-gradient(160deg, #fff5cb 0%, #ffe6d9 48%, #ffebf5 100%);
-  overflow: hidden;
+  overflow-x: clip;
   position: relative;
 }
 
@@ -13,9 +13,28 @@
 
 .letter-canvas {
   width: 100%;
-  height: 36vh;
-  min-height: 240px;
+  height: 36svh;
+  min-height: 220px;
   max-height: 340px;
+  cursor: pointer;
+}
+
+.letter-canvas-inner {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.letter-canvas-fallback {
+  background: rgba(255, 255, 255, 0.85);
+  border: 2px dashed rgba(232, 111, 156, 0.4);
+  border-radius: 20px;
+  padding: 1.4rem 2rem;
+  font-family: var(--font-hand);
+  font-size: 1.35rem;
+  color: #b04a78;
   cursor: pointer;
 }
 

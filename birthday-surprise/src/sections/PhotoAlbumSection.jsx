@@ -5,6 +5,7 @@ import { GALLERY_PHOTOS } from '../data/content'
 import { useMedia } from '../context/MediaContext'
 import FloatingDecorations from '../components/FloatingDecorations'
 import SectionDropZone from '../components/SectionDropZone'
+import { SafePhoto } from '../components/SafeMedia'
 import '../styles/photoAlbum.css'
 import '../styles/dropzone.css'
 
@@ -240,11 +241,12 @@ export default function PhotoAlbumSection() {
                       <span className="album-card__sticker" aria-hidden="true">{sticker}</span>
 
                       <div className="album-card__frame">
-                        <img
+                        <SafePhoto
                           src={src}
                           alt={item.caption || item.title || item.name || 'Mahir & Puju memory'}
                           className="album-card__img"
-                          loading="lazy"
+                          fallbackEmoji={sticker}
+                          fallbackText="Memory unavailable"
                         />
                       </div>
 
@@ -320,16 +322,20 @@ export default function PhotoAlbumSection() {
             >
               <div className="album-lightbox__stage">
                 <AnimatePresence mode="wait">
-                  <motion.img
+                  <motion.div
                     key={activePhoto.id}
-                    src={activePhoto.url || activePhoto.remoteUrl || activePhoto.src}
-                    alt={activePhoto.caption || activePhoto.title || activePhoto.name}
-                    className="album-lightbox__img"
                     initial={{ opacity: 0, scale: 0.97 }}
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0, scale: 0.97 }}
                     transition={{ duration: 0.22 }}
-                  />
+                  >
+                    <SafePhoto
+                      src={activePhoto.url || activePhoto.remoteUrl || activePhoto.src}
+                      alt={activePhoto.caption || activePhoto.title || activePhoto.name}
+                      className="album-lightbox__img"
+                      priority
+                    />
+                  </motion.div>
                 </AnimatePresence>
               </div>
 

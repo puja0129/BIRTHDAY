@@ -4,11 +4,12 @@ import react from '@vitejs/plugin-react'
 export default defineConfig({
   plugins: [react()],
   assetsInclude: [
-    '**/*.jpg', '**/*.jpeg', '**/*.png', '**/*.webp', '**/*.gif', '**/*.avif', '**/*.bmp',
-    '**/*.JPG', '**/*.JPEG', '**/*.PNG', '**/*.WEBP', '**/*.GIF', '**/*.AVIF', '**/*.BMP',
+    '**/*.jpg', '**/*.jpeg', '**/*.png', '**/*.webp', '**/*.gif', '**/*.avif', '**/*.bmp', '**/*.jfif',
+    '**/*.JPG', '**/*.JPEG', '**/*.PNG', '**/*.WEBP', '**/*.GIF', '**/*.AVIF', '**/*.BMP', '**/*.JFIF',
     '**/*.mp4', '**/*.mov', '**/*.webm', '**/*.m4v',
     '**/*.MP4', '**/*.MOV', '**/*.WEBM', '**/*.M4V',
     '**/*.mp3', '**/*.wav', '**/*.ogg', '**/*.m4a',
+    '**/*.MP3', '**/*.WAV', '**/*.OGG', '**/*.M4A',
   ],
   build: {
     outDir: 'dist',

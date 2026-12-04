@@ -42,6 +42,7 @@ export default function Navigation() {
 
   useEffect(() => {
     const sections = NAV_LINKS.map(l => l.href.slice(1))
+    const observed = new Set()
     observerRef.current = new IntersectionObserver(
       entries => {
         entries.forEach(e => {
@@ -50,12 +51,37 @@ export default function Navigation() {
       },
       { threshold: 0.25 }
     )
-    sections.forEach(id => {
-      const el = document.getElementById(id)
-      if (el) observerRef.current.observe(el)
-    })
-    return () => observerRef.current?.disconnect()
+
+    const scanAndObserve = () => {
+      sections.forEach(id => {
+        if (observed.has(id)) return
+        const el = document.getElementById(id)
+        if (el) {
+          observed.add(id)
+          observerRef.current?.observe(el)
+        }
+      })
+    }
+
+    scanAndObserve()
+    const mainEl = document.querySelector('main')
+    const mutObs = mainEl ? new MutationObserver(scanAndObserve) : null
+    mutObs?.observe(mainEl, { childList: true, subtree: true })
+
+    return () => {
+      mutObs?.disconnect()
+      observerRef.current?.disconnect()
+    }
   }, [])
+
+  useEffect(() => {
+    if (!mobileOpen) return
+    const onKey = (e) => {
+      if (e.key === 'Escape') setMobileOpen(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [mobileOpen])
 
   const handleNavClick = (href) => {
     setMobileOpen(false)

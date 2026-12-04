@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { CHAPTERS, BIRTHDAY_LETTER, SECTION_COPY } from '../data/content'
 import { useMedia } from '../context/MediaContext'
 import FloatingDecorations from '../components/FloatingDecorations'
 import SectionDropZone from '../components/SectionDropZone'
+import { SafePhoto, SafeVideo } from '../components/SafeMedia'
 import '../styles/chapters.css'
 import '../styles/dropzone.css'
 
@@ -151,12 +152,24 @@ function ChapterModal({ chapter, onClose }) {
   const { getSection } = useMedia()
   const photos = getSection(chapter?.id)
 
+  useEffect(() => {
+    if (!chapter) return
+    const onKey = (e) => {
+      if (e.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [chapter, onClose])
+
   if (!chapter) return null
   const isLetter = chapter.id === 'c11'
 
   return (
     <motion.div
       className="chapter-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-label={chapter.title}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -226,9 +239,14 @@ function ChapterModal({ chapter, onClose }) {
                       whileHover={{ scale: 1.05, rotate: 0 }}
                     >
                       {photo.type === 'video' ? (
-                        <video src={photo.url} className="chapter-photo-img" muted controls />
+                        <SafeVideo src={photo.url} className="chapter-photo-img" muted controls />
                       ) : (
-                        <img src={photo.url} alt={photo.caption} className="chapter-photo-img" />
+                        <SafePhoto
+                          src={photo.url}
+                          alt={photo.caption || 'Chapter memory'}
+                          className="chapter-photo-img"
+                          style={{ objectPosition: photo.crop?.position || 'center 22%' }}
+                        />
                       )}
                       {photo.caption && <p className="chapter-photo-caption font-hand">{photo.caption}</p>}
                     </motion.div>

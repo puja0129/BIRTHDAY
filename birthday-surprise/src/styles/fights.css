@@ -1,6 +1,6 @@
 .fights-section {
   background: linear-gradient(135deg, #fff1ea 0%, #ffe6ef 50%, #f1e9ff 100%);
-  overflow: hidden;
+  overflow-x: clip;
   position: relative;
 }
 

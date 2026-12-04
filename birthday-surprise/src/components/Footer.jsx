@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { SECRET_MESSAGE, SITE_CONFIG } from '../data/content'
 import '../styles/footer.css'
@@ -6,6 +6,15 @@ import '../styles/footer.css'
 export default function Footer() {
   const [clicks, setClicks]     = useState(0)
   const [revealed, setRevealed] = useState(false)
+
+  useEffect(() => {
+    if (!revealed) return
+    const onKey = (e) => {
+      if (e.key === 'Escape') setRevealed(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [revealed])
 
   const handleHeartClick = () => {
     const next = clicks + 1

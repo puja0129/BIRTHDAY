@@ -1,7 +1,7 @@
 .om-section {
   background: linear-gradient(150deg, #fffaf2 0%, #fff0fa 50%, #eef8ff 100%);
   position: relative;
-  overflow: hidden;
+  overflow-x: clip;
 }
 
 .om-deco {
@@ -426,4 +426,11 @@
   .om-page { min-height: auto; }
   .om-tl-card { grid-template-columns: 1fr; }
   .om-tl-card--right .om-tl-text { order: 0; }
+}
+
+@media (max-width: 520px) {
+  .om-book { padding: 0.45rem; border-radius: 20px; }
+  .om-page { padding: 1.05rem 0.95rem; border-radius: 16px; }
+  .om-mode-btn { min-height: 44px; padding: 0.5rem 0.9rem; }
+  .om-collage-stack--n2 { grid-template-columns: 1fr; }
 }

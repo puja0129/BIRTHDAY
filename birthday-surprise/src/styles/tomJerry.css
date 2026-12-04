@@ -1,7 +1,7 @@
 .tj-section {
   background: linear-gradient(155deg, #fff8d9 0%, #ffeef5 50%, #dff4ff 100%);
   position: relative;
-  overflow: hidden;
+  overflow-x: clip;
 }
 
 .tj-deco {
@@ -324,7 +324,7 @@
 }
 
 .tj-wall-frame {
-  width: 215px;
+  width: min(215px, 100%);
   background: #ffffff;
   border: 2.5px solid #2d1a14;
   border-radius: 14px;
@@ -355,4 +355,15 @@
 @media (max-width: 640px) {
   .tj-arena { grid-template-columns: 1fr; text-align: center; gap: 1rem; }
   .tj-center-prop { order: 0; }
+  .tj-tab, .tj-action-btn { min-height: 44px; }
+}
+
+@media (max-width: 440px) {
+  .tj-stage {
+    padding: 1rem 0.9rem 1.15rem;
+    box-shadow: 4px 5px 0 #2d1a14;
+  }
+  .tj-bubble { max-width: 100%; }
+  .tj-svg { width: 106px; height: 106px; }
+  .tj-svg--mouse { width: 92px; height: 92px; }
 }

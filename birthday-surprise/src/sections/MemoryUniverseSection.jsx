@@ -7,6 +7,9 @@ import { GALLERY_PHOTOS, SECTION_COPY } from '../data/content'
 import { useMedia } from '../context/MediaContext'
 import FloatingDecorations from '../components/FloatingDecorations'
 import SectionDropZone from '../components/SectionDropZone'
+import { SafePhoto, SafeVideo } from '../components/SafeMedia'
+import { NearViewportCanvas, useIsMobile } from '../components/DeferredRender'
+import SectionErrorBoundary from '../components/SectionErrorBoundary'
 import '../styles/memories.css'
 import '../styles/dropzone.css'
 
@@ -21,6 +24,7 @@ function useMemoryTexture(url) {
       return
     }
     let active = true
+    let createdTex = null
     const loader = new THREE.TextureLoader()
     loader.load(
       url,
@@ -40,6 +44,7 @@ function useMemoryTexture(url) {
             tex.offset.set(0, (1 - aspect) * 0.65)
           }
         }
+        createdTex = tex
         setTexture(tex)
       },
       undefined,
@@ -47,7 +52,10 @@ function useMemoryTexture(url) {
         if (active) setTexture(null)
       }
     )
-    return () => { active = false }
+    return () => {
+      active = false
+      if (createdTex) createdTex.dispose()
+    }
   }, [url])
 
   return texture
@@ -69,7 +77,6 @@ function PhotoCard3D({ data, index, total, onClick }) {
   useFrame((state, delta) => {
     if (!meshRef.current) return
     const t = state.clock.elapsedTime
-    // Noticeably livelier floating & gentle tilt as the carousel orbits
     meshRef.current.position.y = baseY + Math.sin(t * 1.65 + index) * 0.24
     meshRef.current.rotation.z = Math.cos(t * 1.15 + index) * 0.06
     const targetScale = hovered ? 1.16 : 1
@@ -85,19 +92,14 @@ function PhotoCard3D({ data, index, total, onClick }) {
       onPointerOut={() => { setHovered(false); document.body.style.cursor = 'auto' }}
       onClick={e => { e.stopPropagation(); onClick(data, index) }}
     >
-      {/* Polaroid card body */}
       <mesh>
         <boxGeometry args={[1.45, 1.75, 0.05]} />
         <meshStandardMaterial color="#ffffff" roughness={0.65} />
       </mesh>
-
-      {/* Pastel border accent */}
       <mesh position={[0, -0.02, -0.02]}>
         <boxGeometry args={[1.52, 1.82, 0.02]} />
         <meshStandardMaterial color={pastelTint} roughness={0.5} />
       </mesh>
-
-      {/* Picture window */}
       <mesh position={[0, 0.12, 0.03]}>
         <planeGeometry args={[1.22, 1.22]} />
         {texture ? (
@@ -106,7 +108,6 @@ function PhotoCard3D({ data, index, total, onClick }) {
           <meshStandardMaterial color={pastelTint} roughness={0.45} />
         )}
       </mesh>
-
       {!texture && (
         <Text position={[0, 0.12, 0.05]} fontSize={0.38} color="#4c372d">
           {data.type === 'video' ? '🎬' : (data.placeholder || '📸')}
@@ -116,25 +117,16 @@ function PhotoCard3D({ data, index, total, onClick }) {
   )
 }
 
-// Continuously revolving 3D Polaroid Carousel (~3x faster smooth orbit)
 function CarouselOrbit({ allItems, onSelect }) {
   const orbitRef = useRef()
-
   useFrame((_, delta) => {
     if (!orbitRef.current) return
     orbitRef.current.rotation.y += delta * 0.36
   })
-
   return (
     <group ref={orbitRef}>
       {allItems.map((item, i) => (
-        <PhotoCard3D
-          key={item.id}
-          data={item}
-          index={i}
-          total={allItems.length}
-          onClick={onSelect}
-        />
+        <PhotoCard3D key={item.id} data={item} index={i} total={allItems.length} onClick={onSelect} />
       ))}
     </group>
   )
@@ -160,9 +152,30 @@ function PastelOrbitalRing() {
   })
   return (
     <mesh ref={ref} rotation={[Math.PI / 2.2, 0.15, 0]} position={[0, -0.2, 0]}>
-      <torusGeometry args={[4.05, 0.025, 12, 120]} />
+      <torusGeometry args={[4.05, 0.025, 12, 100]} />
       <meshStandardMaterial color="#f9b6d3" emissive="#ffd8e8" emissiveIntensity={0.4} transparent opacity={0.6} />
     </mesh>
+  )
+}
+
+function MemoryUniverseFallbackGrid({ allItems, onSelect }) {
+  return (
+    <div className="memory-fallback-grid">
+      {allItems.slice(0, 6).map((item, idx) => (
+        <button
+          type="button"
+          key={item.id}
+          className="memory-fallback-card"
+          onClick={() => onSelect(item, idx)}
+        >
+          {item.url || item.src ? (
+            <SafePhoto src={item.url || item.src} alt={item.caption || 'Memory'} />
+          ) : (
+            <span>{item.placeholder || '📸'}</span>
+          )}
+        </button>
+      ))}
+    </div>
   )
 }
 
@@ -170,13 +183,23 @@ export default function MemoryUniverseSection() {
   const { getSectionOrFallback } = useMedia()
   const [selected, setSelected] = useState(null)
   const pointerRef = useRef({ x: 0, y: 0 })
-  const isMobile = typeof window !== 'undefined' && window.innerWidth < 768
+  const isMobile = useIsMobile(768)
 
   const allItems = useMemo(() => {
-    const picked = getSectionOrFallback('memories', 12, 1, 'photo')
+    const maxItems = isMobile ? 8 : 12
+    const picked = getSectionOrFallback('memories', maxItems, 1, 'photo')
     if (picked.length > 0) return picked
     return GALLERY_PHOTOS.map(p => ({ ...p, url: p.src }))
-  }, [getSectionOrFallback])
+  }, [getSectionOrFallback, isMobile])
+
+  useEffect(() => {
+    if (!selected) return
+    const onKey = (e) => {
+      if (e.key === 'Escape') setSelected(null)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [selected])
 
   const handleMove = (clientX, clientY, rect) => {
     const nx = ((clientX - rect.left) / rect.width) * 2 - 1
@@ -187,7 +210,7 @@ export default function MemoryUniverseSection() {
   return (
     <section id="memories" className="memory-section section-padding">
       <div className="memory-deco" aria-hidden="true">
-        <FloatingDecorations set="butterflies" count={10} />
+        <FloatingDecorations set="butterflies" count={isMobile ? 6 : 10} />
       </div>
 
       <div className="section-container" style={{ position: 'relative', zIndex: 2 }}>
@@ -212,25 +235,34 @@ export default function MemoryUniverseSection() {
               if (e.touches?.[0]) handleMove(e.touches[0].clientX, e.touches[0].clientY, e.currentTarget.getBoundingClientRect())
             }}
           >
-            <Canvas camera={{ position: [0, 0.85, 7.6], fov: 52 }} gl={{ antialias: true, alpha: true }}>
-              <ambientLight intensity={1.1} color="#fff9fd" />
-              <directionalLight position={[4, 6, 4]} intensity={0.85} color="#fff2d6" />
-              <pointLight position={[-4, 2, 2]} intensity={0.65} color="#ffb6d6" />
-              <pointLight position={[4, -2, -2]} intensity={0.6} color="#a4d7ff" />
+            <SectionErrorBoundary
+              fallback={<MemoryUniverseFallbackGrid allItems={allItems} onSelect={(d, idx) => setSelected([d, idx])} />}
+            >
+              <NearViewportCanvas
+                className="memory-canvas-inner"
+                fallback={<MemoryUniverseFallbackGrid allItems={allItems} onSelect={(d, idx) => setSelected([d, idx])} />}
+              >
+                <Canvas dpr={[1, 1.5]} camera={{ position: [0, 0.85, 7.6], fov: 52 }} gl={{ antialias: true, alpha: true }}>
+                  <ambientLight intensity={1.1} color="#fff9fd" />
+                  <directionalLight position={[4, 6, 4]} intensity={0.85} color="#fff2d6" />
+                  <pointLight position={[-4, 2, 2]} intensity={0.65} color="#ffb6d6" />
+                  <pointLight position={[4, -2, -2]} intensity={0.6} color="#a4d7ff" />
 
-              <SkyCamera pointerRef={pointerRef} />
+                  <SkyCamera pointerRef={pointerRef} />
 
-              <Suspense fallback={null}>
-                <PastelOrbitalRing />
-                <Sparkles count={isMobile ? 45 : 95} scale={11} size={2.2} speed={0.55} color="#f59fc3" opacity={0.7} />
-                <Sparkles count={isMobile ? 35 : 70} scale={10} size={1.8} speed={0.45} color="#9bc9ff" opacity={0.65} />
+                  <Suspense fallback={null}>
+                    <PastelOrbitalRing />
+                    <Sparkles count={isMobile ? 35 : 80} scale={11} size={2.2} speed={0.55} color="#f59fc3" opacity={0.7} />
+                    <Sparkles count={isMobile ? 25 : 60} scale={10} size={1.8} speed={0.45} color="#9bc9ff" opacity={0.65} />
 
-                <CarouselOrbit
-                  allItems={allItems}
-                  onSelect={(d, idx) => setSelected([d, idx])}
-                />
-              </Suspense>
-            </Canvas>
+                    <CarouselOrbit
+                      allItems={allItems}
+                      onSelect={(d, idx) => setSelected([d, idx])}
+                    />
+                  </Suspense>
+                </Canvas>
+              </NearViewportCanvas>
+            </SectionErrorBoundary>
             <div className="memory-sky-hint">Orbiting live — move around or tap any Polaroid to zoom in ✨</div>
           </div>
         </SectionDropZone>
@@ -241,6 +273,8 @@ export default function MemoryUniverseSection() {
         {selected && (
           <motion.div
             className="lightbox"
+            role="dialog"
+            aria-modal="true"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -255,12 +289,13 @@ export default function MemoryUniverseSection() {
             >
               {(selected[0].url || selected[0].src) ? (
                 selected[0].type === 'video' ? (
-                  <video src={selected[0].url} controls autoPlay className="lightbox__img" />
+                  <SafeVideo src={selected[0].url} controls autoPlay className="lightbox__img" />
                 ) : (
-                  <img
+                  <SafePhoto
                     src={selected[0].url || selected[0].src}
-                    alt={selected[0].caption}
+                    alt={selected[0].caption || 'Memory'}
                     className="lightbox__img"
+                    priority
                     style={{ objectPosition: selected[0].crop?.position || 'center center' }}
                   />
                 )
@@ -274,7 +309,14 @@ export default function MemoryUniverseSection() {
                 <p className="lightbox__caption">{selected[0].caption || selected[0].title || selected[0].name}</p>
                 {selected[0].date && <p className="lightbox__date">{selected[0].date}</p>}
               </div>
-              <button type="button" className="lightbox__close" onClick={() => setSelected(null)}>✕</button>
+              <button
+                type="button"
+                className="lightbox__close"
+                onClick={() => setSelected(null)}
+                aria-label="Close memory popup"
+              >
+                ✕
+              </button>
             </motion.div>
           </motion.div>
         )}

@@ -1,6 +1,6 @@
 .gallery-section {
   background: linear-gradient(180deg, #fff1f7 0%, #fff8ec 52%, #eff9ff 100%);
-  overflow: hidden;
+  overflow-x: clip;
   position: relative;
 }
 
@@ -879,6 +879,16 @@
 }
 
 @media (max-width: 390px) {
+  .col-clothesline__row--n2,
+  .col-clothesline__row--n3,
+  .col-film-frames--n2,
+  .col-film-frames--n3,
+  .col-journal-cards--n2 {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 245px;
+    margin: 0 auto;
+  }
+
   .col-collage-grid--n3 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-rows: auto auto;
@@ -891,10 +901,14 @@
     min-height: 165px;
   }
 
+  .gallery-nav--prev { left: 0.4rem; }
+  .gallery-nav--next { right: 0.4rem; }
+
   .gallery-grid,
   .gallery-grid--collage,
   .gallery-grid--grid {
     grid-template-columns: 1fr;
     max-width: 310px;
   }
+  .gallery-grid--freeform .gallery-item { width: 100%; max-width: 270px; }
 }

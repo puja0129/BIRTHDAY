@@ -6,6 +6,9 @@ import { SECTION_COPY } from '../data/content'
 import { useMedia } from '../context/MediaContext'
 import FloatingDecorations from '../components/FloatingDecorations'
 import SectionDropZone from '../components/SectionDropZone'
+import { SafePhoto, SafeVideo } from '../components/SafeMedia'
+import { NearViewportCanvas } from '../components/DeferredRender'
+import SectionErrorBoundary from '../components/SectionErrorBoundary'
 import '../styles/bond.css'
 import '../styles/dropzone.css'
 
@@ -87,20 +90,24 @@ export default function BondSection() {
         <FloatingDecorations set="bond" count={10} />
       </div>
 
-      {/* Pastel 3D Orbs Canvas */}
+      {/* Pastel 3D Orbs Canvas — mounts only when near viewport */}
       <div className="bond-canvas" aria-hidden="true">
-        <Canvas camera={{ position: [0, 0, 5.8], fov: 52 }} gl={{ antialias: true, alpha: true }}>
-          <ambientLight intensity={1.0} color="#fff9fd" />
-          <Suspense fallback={null}>
-            <Float speed={1} floatIntensity={0.25}>
-              <PastelLightOrb position={[-1.9, 0, 0]} color="#ffa680" glowColor="#ffd2b8" speed={0.42} phase={0} />
-              <PastelLightOrb position={[1.9, 0, 0]}  color="#b496f5" glowColor="#e2d4ff" speed={0.42} phase={Math.PI} />
-              <ConnectionRibbon />
-            </Float>
-            <Sparkles count={45} scale={9} size={1.8} speed={0.35} color="#f294b9" opacity={0.55} />
-            <Sparkles count={35} scale={8} size={1.5} speed={0.25} color="#9a7ee0" opacity={0.45} />
-          </Suspense>
-        </Canvas>
+        <SectionErrorBoundary fallback={null}>
+          <NearViewportCanvas className="bond-canvas-inner">
+            <Canvas dpr={[1, 1.5]} camera={{ position: [0, 0, 5.8], fov: 52 }} gl={{ antialias: true, alpha: true }}>
+              <ambientLight intensity={1.0} color="#fff9fd" />
+              <Suspense fallback={null}>
+                <Float speed={1} floatIntensity={0.25}>
+                  <PastelLightOrb position={[-1.9, 0, 0]} color="#ffa680" glowColor="#ffd2b8" speed={0.42} phase={0} />
+                  <PastelLightOrb position={[1.9, 0, 0]}  color="#b496f5" glowColor="#e2d4ff" speed={0.42} phase={Math.PI} />
+                  <ConnectionRibbon />
+                </Float>
+                <Sparkles count={36} scale={9} size={1.8} speed={0.35} color="#f294b9" opacity={0.55} />
+                <Sparkles count={28} scale={8} size={1.5} speed={0.25} color="#9a7ee0" opacity={0.45} />
+              </Suspense>
+            </Canvas>
+          </NearViewportCanvas>
+        </SectionErrorBoundary>
       </div>
 
       <div className="bond-content section-container">
@@ -133,9 +140,13 @@ export default function BondSection() {
                     whileHover={{ scale: 1.05, rotate: 0 }}
                   >
                     {item.type === 'video' ? (
-                      <video src={item.url} controls muted />
+                      <SafeVideo src={item.url} controls muted />
                     ) : (
-                      <img src={item.url} alt={item.caption || 'Our bond'} />
+                      <SafePhoto
+                        src={item.url}
+                        alt={item.caption || 'Our bond'}
+                        style={{ objectPosition: item.crop?.position || 'center 22%' }}
+                      />
                     )}
                     <p className="font-hand">{item.caption || item.title || 'Just us 🤍'}</p>
                   </motion.div>
