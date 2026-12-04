@@ -4,25 +4,25 @@ import { SITE_CONFIG } from '../data/content'
 import '../styles/nav.css'
 
 const NAV_LINKS = [
-  { label: 'Home',         href: '#home',          icon: '🏠' },
-  { label: 'Our Story',    href: '#story',         icon: '📖' },
-  { label: 'Brother.exe',  href: '#brother-exe',   icon: '💻' },
-  { label: 'Songs',        href: '#brother-songs', icon: '🎵' },
-  { label: 'Polaroids',    href: '#gallery',       icon: '📸' },
-  { label: 'Memories',     href: '#our-memories',  icon: '🎞️' },
-  { label: 'Album',        href: '#album',         icon: '🖼️' },
-  { label: 'Tom & Jerry',  href: '#tom-and-jerry', icon: '🐱' },
-  { label: 'Fights',       href: '#fights',        icon: '⚡' },
-  { label: 'Chaos',        href: '#sibling-chaos', icon: '😂' },
-  { label: 'Reminds Me',   href: '#reminds-me',    icon: '💭' },
-  { label: 'Care & Rules', href: '#care-hub',      icon: '🩺' },
-  { label: 'Rishta',       href: '#rishta',        icon: '💫' },
-  { label: 'Chapters',     href: '#chapters',      icon: '📑' },
-  { label: 'Promises',     href: '#puju-corner',   icon: '🤝' },
-  { label: 'Wishes',       href: '#wishes',        icon: '🌟' },
-  { label: 'Teddy',        href: '#teddy',         isTeddy: true },
-  { label: 'Letter',       href: '#letter',        icon: '💌' },
-  { label: 'Cake',         href: '#birthday',      icon: '🎂' },
+  { label: 'Home', href: '#home', icon: '🏠' },
+  { label: 'Our Story', href: '#story', icon: '📖' },
+  { label: 'Brother.exe', href: '#brother-exe', icon: '💻' },
+  { label: 'Songs', href: '#brother-songs', icon: '🎵' },
+  { label: 'Polaroids', href: '#gallery', icon: '📸' },
+  { label: 'Memories', href: '#our-memories', icon: '🎞️' },
+  { label: 'Album', href: '#album', icon: '🖼️' },
+  { label: 'Tom & Jerry', href: '#tom-and-jerry', icon: '🐱' },
+  { label: 'Fights', href: '#fights', icon: '⚡' },
+  { label: 'Chaos', href: '#sibling-chaos', icon: '😂' },
+  { label: 'Reminds Me', href: '#reminds-me', icon: '💭' },
+  { label: 'Care & Rules', href: '#care-hub', icon: '🩺' },
+  { label: 'Rishta', href: '#rishta', icon: '💫' },
+  { label: 'Chapters', href: '#chapters', icon: '📑' },
+  { label: 'Promises', href: '#puju-corner', icon: '🤝' },
+  { label: 'Wishes', href: '#wishes', icon: '🌟' },
+  { label: 'Teddy', href: '#teddy', isTeddy: true },
+  { label: 'Letter', href: '#letter', icon: '💌' },
+  { label: 'Cake', href: '#birthday', icon: '🎂' },
 ]
 
 function TeddyBearNavIcon() {
@@ -68,6 +68,7 @@ export default function Navigation() {
   const navRef = useRef(null)
   const observerRef = useRef(null)
   const navScrollCleanupRef = useRef(null)
+  const programmaticTargetRef = useRef(null)
 
   const { scrollYProgress } = useScroll()
   const scaleX = useSpring(scrollYProgress, { stiffness: 200, damping: 30, restDelta: 0.001 })
@@ -84,6 +85,12 @@ export default function Navigation() {
     const observed = new Set()
     observerRef.current = new IntersectionObserver(
       entries => {
+        const lock = programmaticTargetRef.current
+        if (lock && Date.now() < lock.until) {
+          const matched = entries.find(e => e.isIntersecting && e.target.id === lock.id)
+          if (matched) setActiveSection(lock.id)
+          return
+        }
         entries.forEach(e => {
           if (e.isIntersecting) setActiveSection(e.target.id)
         })
@@ -129,53 +136,99 @@ export default function Navigation() {
     navScrollCleanupRef.current = null
 
     const targetId = href.slice(1)
-    if (targetId) setActiveSection(targetId)
-
-    if (href === '#home') {
-      window.scrollTo({ top: 0, behavior: 'smooth' })
-      return
+    if (targetId) {
+      setActiveSection(targetId)
+      programmaticTargetRef.current = { id: targetId, until: Date.now() + 4500 }
     }
 
     let cancelled = false
     let pollTimer = null
-    let stopTimer = null
-    let resizeObs = null
-    let lastScrollH = 0
+    let checkInterval = null
+    let maxTimer = null
 
     const cleanup = () => {
       cancelled = true
       if (pollTimer) clearTimeout(pollTimer)
-      if (stopTimer) clearTimeout(stopTimer)
-      resizeObs?.disconnect()
-      window.removeEventListener('wheel', cleanup)
-      window.removeEventListener('touchstart', cleanup)
+      if (checkInterval) clearInterval(checkInterval)
+      if (maxTimer) clearTimeout(maxTimer)
+      window.removeEventListener('wheel', onUserInterrupt)
+      window.removeEventListener('touchstart', onUserInterrupt)
+    }
+    const onUserInterrupt = () => {
+      programmaticTargetRef.current = null
+      cleanup()
     }
     navScrollCleanupRef.current = cleanup
 
-    window.addEventListener('wheel', cleanup, { passive: true, once: true })
-    window.addEventListener('touchstart', cleanup, { passive: true, once: true })
+    window.addEventListener('wheel', onUserInterrupt, { passive: true, once: true })
+    window.addEventListener('touchstart', onUserInterrupt, { passive: true, once: true })
 
-    const alignToElement = (el, smooth = true) => {
-      const navHeight = navRef.current?.querySelector('.nav__bar')?.getBoundingClientRect().height || 76
-      const top = Math.max(0, el.getBoundingClientRect().top + window.scrollY - navHeight - 8)
-      window.scrollTo({ top, behavior: smooth ? 'smooth' : 'auto' })
+    if (href === '#home') {
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+      checkInterval = setInterval(() => {
+        if (cancelled) return
+        if (window.scrollY <= 12) {
+          programmaticTargetRef.current = null
+          cleanup()
+        }
+      }, 200)
+      maxTimer = setTimeout(() => {
+        if (!cancelled && window.scrollY > 12) window.scrollTo({ top: 0, behavior: 'smooth' })
+        cleanup()
+      }, 2400)
+      return
     }
 
-    const startTrackingShifts = (el) => {
-      const mainEl = document.querySelector('main')
-      if (!mainEl || typeof ResizeObserver === 'undefined') return
-      lastScrollH = document.documentElement.scrollHeight
-      resizeObs = new ResizeObserver(() => {
+    const getNavOffset = () => (navRef.current?.querySelector('.nav__bar')?.getBoundingClientRect().height || 76) + 8
+
+    const getTargetY = (el) => Math.max(0, el.getBoundingClientRect().top + window.scrollY - getNavOffset())
+
+    const alignToElement = (el) => {
+      window.scrollTo({ top: getTargetY(el), behavior: 'smooth' })
+    }
+
+    const monitorArrival = () => {
+      let lastY = window.scrollY
+      let lastH = document.documentElement.scrollHeight
+      let staleTicks = 0
+
+      checkInterval = setInterval(() => {
         if (cancelled) return
-        const nextH = document.documentElement.scrollHeight
-        if (Math.abs(nextH - lastScrollH) > 24) {
-          lastScrollH = nextH
-          const fresh = document.querySelector(href)
-          if (fresh) alignToElement(fresh, true)
+        const fresh = document.querySelector(href)
+        if (!fresh) return
+
+        const curY = window.scrollY
+        const curH = document.documentElement.scrollHeight
+        const diffFromDesired = Math.abs(fresh.getBoundingClientRect().top - getNavOffset())
+
+        if (diffFromDesired <= 24) {
+          programmaticTargetRef.current = null
+          cleanup()
+          return
         }
-      })
-      resizeObs.observe(mainEl)
-      stopTimer = setTimeout(cleanup, 1800)
+
+        const heightChanged = Math.abs(curH - lastH) > 40
+        const stoppedMoving = Math.abs(curY - lastY) < 4
+        staleTicks = stoppedMoving ? staleTicks + 1 : 0
+
+        if (heightChanged || staleTicks >= 2) {
+          staleTicks = 0
+          alignToElement(fresh)
+        }
+
+        lastY = curY
+        lastH = curH
+      }, 220)
+
+      maxTimer = setTimeout(() => {
+        if (!cancelled) {
+          const fresh = document.querySelector(href)
+          if (fresh && Math.abs(fresh.getBoundingClientRect().top - getNavOffset()) > 32) {
+            alignToElement(fresh)
+          }
+        }
+        cleanup()
+      }, 4200)
     }
 
     const tryFindTarget = (attemptsLeft) => {
@@ -184,8 +237,8 @@ export default function Navigation() {
       if (el) {
         requestAnimationFrame(() => {
           if (cancelled) return
-          alignToElement(el, true)
-          startTrackingShifts(el)
+          alignToElement(el)
+          monitorArrival()
         })
         return
       }
@@ -199,106 +252,106 @@ export default function Navigation() {
     tryFindTarget(45)
   }
 
-  return (
-    <nav ref={navRef} className={`nav ${scrolled ? 'nav--scrolled' : ''} ${mobileOpen ? 'nav--open' : ''}`} aria-label="Main menu">
-      <div className="nav__bar">
-        {/* Pastel scroll progress ribbon */}
-        <motion.div className="nav__progress" style={{ scaleX }} />
+    return (
+        <nav ref={navRef} className={`nav ${scrolled ? 'nav--scrolled' : ''} ${mobileOpen ? 'nav--open' : ''}`} aria-label="Main menu">
+          <div className="nav__bar">
+            {/* Pastel scroll progress ribbon */}
+            <motion.div className="nav__progress" style={{ scaleX }} />
 
-        <div className="nav__inner">
-          <motion.a
-            className="nav__logo"
-            href="#home"
-            onClick={e => { e.preventDefault(); handleNavClick('#home') }}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.2 }}
-          >
-            <span className="nav__logo-icon" aria-hidden="true">🎂</span>
-            <span className="nav__logo-text">{SITE_CONFIG.brotherName}&apos;s World</span>
-          </motion.a>
-
-          {/* Desktop links — organized in 2 balanced pastel rows */}
-          <ul className="nav__links">
-            {NAV_LINKS.map((link, i) => {
-              const isActive = activeSection === link.href.slice(1)
-              return (
-                <motion.li
-                  key={link.href}
-                  initial={{ opacity: 0, y: -6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: Math.min(0.02 * i + 0.08, 0.45) }}
+              <div className="nav__inner">
+                <motion.a
+                  className="nav__logo"
+                  href="#home"
+                  onClick={e => { e.preventDefault(); handleNavClick('#home') }}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: 0.2 }}
                 >
-                  <a
-                    className={`nav__link ${link.isTeddy ? 'nav__link--teddy' : ''} ${isActive ? 'nav__link--active' : ''}`}
-                    href={link.href}
-                    aria-current={isActive ? 'location' : undefined}
-                    onClick={e => { e.preventDefault(); handleNavClick(link.href) }}
-                  >
-                    <NavItemContent link={link} />
-                  </a>
-                </motion.li>
-              )
-            })}
-          </ul>
+                  <span className="nav__logo-icon" aria-hidden="true">🎂</span>
+                  <span className="nav__logo-text">{SITE_CONFIG.brotherName}&apos;s World</span>
+                </motion.a>
 
-          {/* Mobile / Tablet burger */}
-          <button
-            type="button"
-            className={`nav__burger ${mobileOpen ? 'nav__burger--open' : ''}`}
-            onClick={() => setMobileOpen(v => !v)}
-            aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
-            aria-expanded={mobileOpen}
-            aria-controls="mobile-nav-drawer"
-          >
-            <span /><span /><span />
-          </button>
-        </div>
-      </div>
+                {/* Desktop links — organized in 2 balanced pastel rows */}
+                <ul className="nav__links">
+                  {NAV_LINKS.map((link, i) => {
+                    const isActive = activeSection === link.href.slice(1)
+                    return (
+                      <motion.li
+                        key={link.href}
+                        initial={{ opacity: 0, y: -6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: Math.min(0.02 * i + 0.08, 0.45) }}
+                      >
+                        <a
+                          className={`nav__link ${link.isTeddy ? 'nav__link--teddy' : ''} ${isActive ? 'nav__link--active' : ''}`}
+                          href={link.href}
+                          aria-current={isActive ? 'location' : undefined}
+                          onClick={e => { e.preventDefault(); handleNavClick(link.href) }}
+                        >
+                          <NavItemContent link={link} />
+                        </a>
+                      </motion.li>
+                    )
+                  })}
+                </ul>
 
-      {/* Click-away backdrop for mobile / tablet drawer */}
-      <AnimatePresence>
-        {mobileOpen && (
-          <motion.div
-            className="nav__backdrop"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            onClick={() => setMobileOpen(false)}
-            aria-hidden="true"
-          />
-        )}
-      </AnimatePresence>
-
-      {/* Mobile / Tablet drawer */}
-      <AnimatePresence>
-        {mobileOpen && (
-          <motion.div
-            id="mobile-nav-drawer"
-            className="nav__mobile"
-            initial={{ opacity: 0, y: -12, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -12, scale: 0.98 }}
-            transition={{ duration: 0.22 }}
-          >
-            {NAV_LINKS.map(link => {
-              const isActive = activeSection === link.href.slice(1)
-              return (
-                <a
-                  key={link.href}
-                  className={`nav__mobile-link ${link.isTeddy ? 'nav__mobile-link--teddy' : ''} ${isActive ? 'nav__mobile-link--active' : ''}`}
-                  href={link.href}
-                  aria-current={isActive ? 'location' : undefined}
-                  onClick={e => { e.preventDefault(); handleNavClick(link.href) }}
+                {/* Mobile / Tablet burger */}
+                <button
+                  type="button"
+                  className={`nav__burger ${mobileOpen ? 'nav__burger--open' : ''}`}
+                  onClick={() => setMobileOpen(v => !v)}
+                  aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+                  aria-expanded={mobileOpen}
+                  aria-controls="mobile-nav-drawer"
                 >
-                  <NavItemContent link={link} />
-                </a>
-              )
-            })}
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </nav>
-  )
+                  <span /><span /><span />
+                </button>
+              </div>
+            </div>
+
+            {/* Click-away backdrop for mobile / tablet drawer */}
+            <AnimatePresence>
+              {mobileOpen && (
+                <motion.div
+                  className="nav__backdrop"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.2 }}
+                  onClick={() => setMobileOpen(false)}
+                  aria-hidden="true"
+                />
+              )}
+            </AnimatePresence>
+
+            {/* Mobile / Tablet drawer */}
+            <AnimatePresence>
+              {mobileOpen && (
+                <motion.div
+                  id="mobile-nav-drawer"
+                  className="nav__mobile"
+                  initial={{ opacity: 0, y: -12, scale: 0.98 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -12, scale: 0.98 }}
+                  transition={{ duration: 0.22 }}
+                >
+                  {NAV_LINKS.map(link => {
+                    const isActive = activeSection === link.href.slice(1)
+                    return (
+                      <a
+                        key={link.href}
+                        className={`nav__mobile-link ${link.isTeddy ? 'nav__mobile-link--teddy' : ''} ${isActive ? 'nav__mobile-link--active' : ''}`}
+                        href={link.href}
+                        aria-current={isActive ? 'location' : undefined}
+                        onClick={e => { e.preventDefault(); handleNavClick(link.href) }}
+                      >
+                        <NavItemContent link={link} />
+                      </a>
+                    )
+                  })}
+                </motion.div>
+              )}
+            </AnimatePresence>
+        </nav>
+        )
 }
