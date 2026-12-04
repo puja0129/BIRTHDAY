@@ -413,6 +413,7 @@
 }
 
 .om-tl-card--right .om-tl-text { order: 2; }
+.om-tl-card--text-only { grid-template-columns: 1fr; }
 
 .om-tl-text {
   display: flex;
