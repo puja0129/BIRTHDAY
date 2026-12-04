@@ -24,7 +24,15 @@ function VideoThumb({ video, index, onClick, isMediaItem }) {
         {video.thumbnail || (isMediaItem && video.type === 'photo') ? (
           <SafePhoto src={video.thumbnail || video.url} alt={video.caption || 'Video thumbnail'} className="video-thumb__img" />
         ) : video.url || video.src ? (
-          <SafeVideo src={video.url || video.src} className="video-thumb__img" muted preload="metadata" />
+          <SafeVideo
+            src={(() => {
+              const raw = video.url || video.src
+              return raw.includes('#') ? raw : `${raw}#t=0.1`
+            })()}
+            className="video-thumb__img"
+            muted
+            preload="metadata"
+          />
         ) : (
           <div className="video-thumb__placeholder">
             <span>{video.placeholder || '🎬'}</span>

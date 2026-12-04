@@ -155,8 +155,11 @@
 
 /* Shared clean media fitting inside collection frames (uncropped & unstretched) */
 .col-media-box {
-  width: 100%;
-  min-height: 112px;
+  width: fit-content;
+  max-width: 100%;
+  min-width: 90px;
+  min-height: 84px;
+  margin: 0 auto;
   overflow: hidden;
   border-radius: 9px;
   background: #fff9f5;
@@ -164,6 +167,10 @@
   align-items: center;
   justify-content: center;
   padding: 4px;
+}
+
+.col-collage-tile .col-media-box {
+  width: 100%;
 }
 
 .col-media-box--balanced,
@@ -256,6 +263,7 @@
   display: grid;
   gap: 0.75rem;
   justify-content: center;
+  align-items: start;
 }
 
 .col-clothesline__row--n1 {
@@ -411,6 +419,7 @@
 .col-film-frames {
   display: grid;
   gap: 0.55rem;
+  align-items: start;
 }
 
 .col-film-frames--n1 { grid-template-columns: minmax(0, 230px); justify-content: center; }
@@ -620,6 +629,7 @@
   display: grid;
   gap: 0.75rem;
   justify-content: center;
+  align-items: start;
 }
 
 .col-journal-cards--n1 {
@@ -670,7 +680,7 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 2.2rem 2rem;
   padding: 0.8rem 0.4rem;
-  align-items: stretch;
+  align-items: start;
 }
 
 .gallery-grid--collage {

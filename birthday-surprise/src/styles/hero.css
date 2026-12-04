@@ -423,8 +423,11 @@
 }
 
 .hero-polaroid__img-wrap {
-  width: 100%;
-  min-height: 104px;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 76px;
+  min-width: 96px;
+  margin: 0 auto;
   border-radius: 10px;
   overflow: hidden;
   display: flex;
@@ -546,7 +549,7 @@
   }
   .hero__cards-orbit { gap: 0.78rem; }
   .hero-polaroid { width: calc(50% - 0.42rem); min-width: 0; padding: 7px 7px 11px; }
-  .hero-polaroid__img-wrap { min-height: 92px; }
+  .hero-polaroid__img-wrap { min-height: 76px; min-width: 84px; }
   .hero-polaroid__img-wrap img { max-height: 205px; }
   .hero-polaroid__caption { font-size: 0.92rem; }
 }
