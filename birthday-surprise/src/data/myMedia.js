@@ -6,7 +6,7 @@
  */
 
 const IMAGE_GLOB = import.meta.glob(
-  '/MY/**/*.{jpg,jpeg,png,webp,gif,avif,bmp,jfif,JPG,JPEG,PNG,WEBP,GIF,AVIF,BMP,JFIF}',
+  '/MY/**/*.{jpg,jpeg,png,webp,gif,avif,bmp,jfif,heic,JPG,JPEG,PNG,WEBP,GIF,AVIF,BMP,JFIF,HEIC,Jpg,Jpeg,Png,Webp,Gif}',
   { eager: true, query: '?url', import: 'default' }
 )
 
@@ -75,18 +75,26 @@ function detectSubfolderSection(filePath, defaultSection) {
   return { section: defaultSection, explicitSection: false }
 }
 
+function isHeicFile(filePath = '') {
+  return /\.(heic|heif)$/i.test(filePath)
+}
+
 function buildMediaList(globMap, type, defaultSection) {
-  const entries = Object.entries(globMap).sort(([pathA], [pathB]) =>
-    pathA.localeCompare(pathB, undefined, { numeric: true, sensitivity: 'base' })
-  )
+  const entries = Object.entries(globMap).sort(([pathA], [pathB]) => {
+    const heicDiff = Number(isHeicFile(pathA)) - Number(isHeicFile(pathB))
+    if (heicDiff !== 0) return heicDiff
+    return pathA.localeCompare(pathB, undefined, { numeric: true, sensitivity: 'base' })
+  })
 
   return entries.map(([path, url], index) => {
     const filename = path.split('/').pop() || `memory-${index + 1}`
     const detected = detectSubfolderSection(path, defaultSection)
+    const heic = type === 'photo' && isHeicFile(path)
     return {
       id: `my-${path}`,
       builtin: true,
       explicitSection: detected.explicitSection,
+      isHeic: heic,
       sourcePath: path,
       url,
       remoteUrl: url,

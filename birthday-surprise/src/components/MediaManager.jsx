@@ -8,6 +8,7 @@ import {
 import { useMedia } from '../context/MediaContext'
 import { MEDIA_CATEGORIES } from '../hooks/useMediaStore'
 import { CHAPTERS } from '../data/content'
+import { SafePhoto } from './SafeMedia'
 import '../styles/mediaManager.css'
 
 export const ALL_SECTIONS = [
@@ -15,6 +16,7 @@ export const ALL_SECTIONS = [
   { id: 'story',         label: 'Our Story',        icon: '📖', href: '#story' },
   { id: 'memories',      label: '3D Memory World',  icon: '☁️', href: '#memories' },
   { id: 'gallery',       label: 'Photo Polaroids',  icon: '🖼️', href: '#gallery' },
+  { id: 'brother-songs', label: 'Brother Songs',    icon: '🎵', href: '#brother-songs' },
   { id: 'our-memories',  label: 'Our Memories Book',icon: '🎞️', href: '#our-memories' },
   { id: 'album',         label: 'Photo Album',      icon: '📸', href: '#album' },
   { id: 'videos',        label: 'Our Videos',       icon: '🎬', href: '#videos' },
@@ -185,7 +187,7 @@ function MediaCard({ item, onRemove, onUpdate, onAssign, onReplace, onDragStartI
             preload="none"
           />
         ) : (
-          <img
+          <SafePhoto
             src={item.url}
             alt={item.caption || item.name}
             className="media-card__preview"
@@ -375,7 +377,7 @@ function SectionView({ section, onPreview }) {
               {item.type === 'video' ? (
                 <video src={item.url} className="section-view__thumb" muted preload="none" />
               ) : (
-                <img
+                <SafePhoto
                   src={item.url}
                   alt={item.caption || item.name}
                   className="section-view__thumb"
@@ -422,6 +424,7 @@ function SectionView({ section, onPreview }) {
 export default function MediaManager({ onClose }) {
   const {
     items,
+    skippedHeicCount,
     loading,
     addFiles,
     replaceItem,
@@ -553,7 +556,7 @@ export default function MediaManager({ onClose }) {
                 {item.type === 'video' ? (
                   <video src={item.url} muted preload="none" />
                 ) : (
-                  <img src={item.url} alt={item.caption || item.name} />
+                  <SafePhoto src={item.url} alt={item.caption || item.name} />
                 )}
                 <span>{item.caption || item.title || item.name}</span>
               </div>
@@ -696,6 +699,12 @@ export default function MediaManager({ onClose }) {
                   ))}
                 </select>
               </div>
+
+              {skippedHeicCount > 0 && (
+                <p className="sections-tip" style={{ marginBottom: '0.85rem' }}>
+                  ℹ️ {skippedHeicCount} Apple <code>.HEIC</code> photos in <code>MY/</code> aren&apos;t natively decoded by this browser. Safari/iOS displays them automatically, or you can save <code>.jpg</code> copies in <code>MY/</code> to view them in Chrome/Edge on Windows.
+                </p>
+              )}
 
               {loading ? (
                 <div className="media-loading">Loading your memories...</div>

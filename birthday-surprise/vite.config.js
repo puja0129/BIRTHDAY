@@ -6,6 +6,7 @@ export default defineConfig({
   assetsInclude: [
     '**/*.jpg', '**/*.jpeg', '**/*.png', '**/*.webp', '**/*.gif', '**/*.avif', '**/*.bmp', '**/*.jfif',
     '**/*.JPG', '**/*.JPEG', '**/*.PNG', '**/*.WEBP', '**/*.GIF', '**/*.AVIF', '**/*.BMP', '**/*.JFIF',
+    '**/*.Jpg', '**/*.Jpeg', '**/*.Png', '**/*.Webp', '**/*.Gif', '**/*.heic', '**/*.HEIC',
     '**/*.mp4', '**/*.mov', '**/*.webm', '**/*.m4v',
     '**/*.MP4', '**/*.MOV', '**/*.WEBM', '**/*.M4V',
     '**/*.mp3', '**/*.wav', '**/*.ogg', '**/*.m4a',

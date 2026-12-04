@@ -16,18 +16,22 @@ const ALBUM_STICKERS = ['💖', '✨', '🌸', '🧸', '🫶', '💫', '🎀', '
 const ALBUM_TILTS    = [-2.4, 1.8, -1.4, 2.3, -1.9, 1.5]
 
 const SECTION_LABELS = {
-  hero:     'Opening World',
-  story:    'Our Story',
-  memories: '3D Memory World',
-  gallery:  'Polaroids',
-  fights:   'Our Fights',
-  bond:     'Our Bond',
-  wishes:   'Birthday Wishes',
-  teddy:    'Teddy Keepsake',
-  letter:   'The Letter',
-  birthday: 'Birthday Cake',
-  rishta:   'Ye Kaisa Rishta',
-  album:    'Photo Album',
+  hero:            'Opening World',
+  story:           'Our Story',
+  memories:        '3D Memory World',
+  gallery:         'Polaroids',
+  'our-memories':  'Our Memories',
+  fights:          'Our Fights',
+  'tom-and-jerry': 'Tom & Jerry',
+  'sibling-chaos': 'Sibling Chaos',
+  bond:            'Our Bond',
+  wishes:          'Birthday Wishes',
+  teddy:           'Teddy Keepsake',
+  letter:          'The Letter',
+  birthday:        'Birthday Cake',
+  rishta:          'Ye Kaisa Rishta',
+  'brother-songs': 'Brother Songs',
+  album:           'Photo Album',
 }
 
 function getSectionTag(section) {
@@ -47,18 +51,32 @@ function makePhotoDedupeKey(item) {
 }
 
 export default function PhotoAlbumSection() {
-  const { getSectionOrFallback } = useMedia()
+  const { items, allocatedBySection } = useMedia()
   const [page, setPage]               = useState(1)
   const [lightboxIdx, setLightboxIdx] = useState(null)
 
-  // Strictly unique album photos (never repeating photos used in other sections)
+  // Complete paginated album showing all unique MY/ photos (+ user uploads) with their section badges
   const albumPhotos = useMemo(() => {
     const seenKeys = new Set()
     const collected = []
+    const allocatedSectionByKey = new Map()
 
-    const storePhotos = getSectionOrFallback('album', 60, 0, 'photo')
-      .filter(it => it.url || it.remoteUrl || it.src)
-      .sort((a, b) => (a.order ?? 999) - (b.order ?? 999))
+    Object.entries(allocatedBySection || {}).forEach(([secId, list]) => {
+      ;(list || []).forEach(it => {
+        if (it?.type === 'photo') {
+          allocatedSectionByKey.set(makePhotoDedupeKey(it), secId)
+        }
+      })
+    })
+
+    const allStorePhotos = (items || [])
+      .filter(it => it.type === 'photo' && (it.url || it.remoteUrl || it.src))
+      .sort((a, b) => {
+        const aExplicitAlbum = a.section === 'album' ? 0 : 1
+        const bExplicitAlbum = b.section === 'album' ? 0 : 1
+        if (aExplicitAlbum !== bExplicitAlbum) return aExplicitAlbum - bExplicitAlbum
+        return (a.order ?? 999) - (b.order ?? 999)
+      })
 
     const staticFallback = GALLERY_PHOTOS
       .filter(p => p.src)
@@ -70,15 +88,18 @@ export default function PhotoAlbumSection() {
         order: 10000 + idx,
       }))
 
-    ;[...storePhotos, ...staticFallback].forEach(photo => {
+    ;[...allStorePhotos, ...staticFallback].forEach(photo => {
       const key = makePhotoDedupeKey(photo)
       if (seenKeys.has(key)) return
       seenKeys.add(key)
-      collected.push(photo)
+      collected.push({
+        ...photo,
+        _displaySection: allocatedSectionByKey.get(key) || photo.section,
+      })
     })
 
     return collected
-  }, [getSectionOrFallback])
+  }, [items, allocatedBySection])
 
   const totalPages = Math.max(1, Math.ceil(albumPhotos.length / PHOTOS_PER_PAGE))
   const safePage   = Math.min(page, totalPages)
@@ -149,7 +170,7 @@ export default function PhotoAlbumSection() {
           <h2>Our Little Photo Album</h2>
           <div className="divider-glow" />
           <p className="section-subtitle">
-            Extra snapshots saved in one warm corner. Add dedicated album pictures anytime, or tap any frame to open it fullscreen.
+            All photos loaded directly from your MY folder in one album. Drop in more pictures anytime, or tap any frame to open it fullscreen.
           </p>
         </motion.div>
 
@@ -205,7 +226,7 @@ export default function PhotoAlbumSection() {
             <AnimatePresence mode="wait">
               <motion.div
                 key={safePage}
-                className="album-masonry"
+                className={`album-masonry ${pagePhotos.length === 1 ? 'album-masonry--n1' : pagePhotos.length === 2 ? 'album-masonry--n2' : ''}`}
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -12 }}
@@ -257,7 +278,7 @@ export default function PhotoAlbumSection() {
                           {item.caption || 'Just another nice moment 🤍'}
                         </p>
                         <div className="album-card__footer">
-                          <span className="album-card__tag">{getSectionTag(item.section)}</span>
+                          <span className="album-card__tag">{getSectionTag(item._displaySection || item.section)}</span>
                           {item.date && <span className="album-card__date">{item.date}</span>}
                         </div>
                       </div>
@@ -342,7 +363,7 @@ export default function PhotoAlbumSection() {
 
               <div className="album-lightbox__meta">
                 <div className="album-lightbox__badges">
-                  <span className="album-lightbox__pill">{getSectionTag(activePhoto.section)}</span>
+                  <span className="album-lightbox__pill">{getSectionTag(activePhoto._displaySection || activePhoto.section)}</span>
                   <span className="album-lightbox__counter">
                     {lightboxIdx + 1} / {albumPhotos.length}
                   </span>

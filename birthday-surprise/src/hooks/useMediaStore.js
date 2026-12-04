@@ -148,12 +148,35 @@ async function computeContentHash(url, blob = null) {
   }
 }
 
+function isHeicEntry(item) {
+  return Boolean(item?.isHeic || /\.(heic|heif)$/i.test(item?.name || item?.sourcePath || ''))
+}
+
+function probeImageDecode(url) {
+  if (!url || typeof Image === 'undefined') return Promise.resolve(false)
+  return new Promise((resolve) => {
+    const img = new Image()
+    const timer = setTimeout(() => resolve(false), 1800)
+    img.onload = () => {
+      clearTimeout(timer)
+      resolve((img.naturalWidth || 0) > 0)
+    }
+    img.onerror = () => {
+      clearTimeout(timer)
+      resolve(false)
+    }
+    img.src = url
+  })
+}
+
 function normalizeMetaItem(id, m = {}, blob = null) {
   const type = m.type || (blob?.type?.startsWith('video') ? 'video' : 'photo')
+  const name = m.name || id
   return {
     id,
     type,
-    name:      m.name      || id,
+    name,
+    isHeic:    type === 'photo' && /\.(heic|heif)$/i.test(name),
     title:     m.title     || '',
     caption:   m.caption   || '',
     date:      m.date      || '',
@@ -180,11 +203,13 @@ export function useMediaStore() {
         ...(meta[entry.id] || {}),
         url: entry.url,
         remoteUrl: entry.url,
+        isHeic: Boolean(entry.isHeic),
         builtin: true,
       }))
       .sort((a, b) => a.order - b.order)
   })
   const [loading, setLoading]        = useState(true)
+  const [heicSupported, setHeicSupported] = useState(false)
   const [sectionLayouts, setLayouts] = useState(() => loadJSON(LAYOUT_KEY, {
     gallery: 'polaroid',
     videos:  'cards',
@@ -219,18 +244,23 @@ export function useMediaStore() {
     const next = loadJSON(META_KEY, {})
     list.forEach(it => {
       next[it.id] = {
-        type:      it.type,
-        name:      it.name,
-        title:     it.title,
-        caption:   it.caption,
-        date:      it.date,
-        category:  it.category,
-        section:   it.section,
-        layout:    it.layout,
-        crop:      it.crop,
-        order:     it.order,
-        remoteUrl: it.remoteUrl || null,
-        builtin:   Boolean(it.builtin),
+        type:            it.type,
+        name:            it.name,
+        title:           it.title,
+        caption:         it.caption,
+        date:            it.date,
+        category:        it.category,
+        section:         it.section,
+        userAssigned:    Boolean(it.userAssigned),
+        explicitSection: Boolean(it.explicitSection),
+        sourcePath:      it.sourcePath || null,
+        tint:            it.tint || undefined,
+        tape:            it.tape || undefined,
+        layout:          it.layout,
+        crop:            it.crop,
+        order:           it.order,
+        remoteUrl:       it.remoteUrl || null,
+        builtin:         Boolean(it.builtin),
       }
     })
     return next
@@ -253,12 +283,15 @@ export function useMediaStore() {
         MY_MEDIA.forEach(entry => {
           const override = meta[entry.id]
           if (override?.deleted) return
+          const hasReplacementBlob = blobMap.has(entry.id)
           const merged = {
             ...entry,
             ...(override || {}),
             // Keep fresh Vite URL unless overridden by replacement blob
-            url: blobMap.has(entry.id) ? URL.createObjectURL(blobMap.get(entry.id)) : entry.url,
+            url: hasReplacementBlob ? URL.createObjectURL(blobMap.get(entry.id)) : entry.url,
+            remoteUrl: hasReplacementBlob ? (override?.remoteUrl || null) : entry.url,
             blob: blobMap.get(entry.id) || null,
+            isHeic: hasReplacementBlob ? /\.(heic|heif)$/i.test(override?.name || '') : Boolean(entry.isHeic),
             builtin: true,
           }
           seenIds.add(entry.id)
@@ -316,9 +349,17 @@ export function useMediaStore() {
         loaded.sort((a, b) => a.order - b.order)
         if (active) setItems(loaded)
 
-        // Compute exact SHA-256 content hashes for photos in the background so duplicate files
-        // under different filenames or between MY/ and local uploads are never displayed twice.
-        const hashable = loaded.filter(it => it.type === 'photo' && (it.blob || it.url))
+        // Probe browser HEIC decoding once (Safari decodes .HEIC natively; Windows Chrome/Edge/Firefox do not)
+        const sampleHeic = loaded.find(it => it.type === 'photo' && isHeicEntry(it) && (it.blob || it.url))
+        const canDecodeHeic = sampleHeic ? await probeImageDecode(sampleHeic.url) : false
+        if (active) setHeicSupported(canDecodeHeic)
+
+        // Compute exact SHA-256 content hashes for decodable photos so identical files never repeat
+        const hashable = loaded.filter(it =>
+          it.type === 'photo' &&
+          (it.blob || it.url) &&
+          (!isHeicEntry(it) || canDecodeHeic)
+        )
         const hashUpdates = new Map()
         for (let i = 0; i < hashable.length; i += 4) {
           if (!active) break
@@ -386,6 +427,7 @@ export function useMediaStore() {
       }, file)
 
       meta[id] = record
+      if (remoteUrl) URL.revokeObjectURL(localUrl)
       newItems.push({ ...record, url: remoteUrl || localUrl, blob: file, contentHash })
     }
 
@@ -407,6 +449,9 @@ export function useMediaStore() {
     }
 
     const type = newFile.type.startsWith('video') ? 'video' : 'photo'
+    const contentHash = type === 'photo' ? await computeContentHash(localUrl, newFile) : null
+    if (remoteUrl) URL.revokeObjectURL(localUrl)
+
     const meta = loadJSON(META_KEY, {})
     meta[id] = {
       ...(meta[id] || {}),
@@ -423,9 +468,11 @@ export function useMediaStore() {
         ...it,
         type,
         name: newFile.name,
+        isHeic: isHeicEntry({ name: newFile.name }),
         url: remoteUrl || localUrl,
         remoteUrl: remoteUrl || null,
         blob: newFile,
+        contentHash,
       }
     }))
   }, [cloudConfig])
@@ -624,11 +671,36 @@ export function useMediaStore() {
     return `id:${item?.id}`
   }
 
+  // Exclude unsupported .HEIC files and avoid duplicating a .HEIC alongside a converted .jpg/.png/.webp twin
+  const usableItems = useMemo(() => {
+    const stripExt = (n = '') => String(n).replace(/\.[^/.]+$/, '').trim().toLowerCase()
+    const webStems = new Set(
+      items
+        .filter(it => it.type === 'photo' && !isHeicEntry(it))
+        .map(it => stripExt(it.name || it.sourcePath || ''))
+        .filter(Boolean)
+    )
+    return items.filter(it => {
+      if (it.type !== 'photo' || !isHeicEntry(it)) return true
+      if (!heicSupported) return false
+      const stem = stripExt(it.name || it.sourcePath || '')
+      return !stem || !webStems.has(stem)
+    })
+  }, [items, heicSupported])
+  const skippedHeicCount = Math.max(
+    0,
+    items.filter(it => it.type === 'photo' && isHeicEntry(it) && !usableItems.some(u => u.id === it.id)).length
+  )
+
   // Strictly disjoint per-section allocation: zero cross-section photo repetition!
   const allocatedBySection = useMemo(() => {
     const map = {}
     const usedKeys = new Set()
-    const sorted = [...items].sort((a, b) => (a.order ?? 999) - (b.order ?? 999))
+    const sorted = [...usableItems].sort((a, b) => {
+      const heicDiff = Number(isHeicEntry(a)) - Number(isHeicEntry(b))
+      if (heicDiff !== 0) return heicDiff
+      return (a.order ?? 999) - (b.order ?? 999)
+    })
 
     const addUnique = (sectionId, item) => {
       if (!item) return false
@@ -656,44 +728,61 @@ export function useMediaStore() {
     const unassignedPhotos = sorted.filter(it => it.type === 'photo' && !usedKeys.has(getCanonicalKey(it)))
     const unassignedVideos = sorted.filter(it => it.type === 'video' && !usedKeys.has(getCanonicalKey(it)))
 
-    // Wave A: Give every major showcase section up to 1 unique photo first (only if none explicitly assigned)
-    const primaryShowcase = ['hero', 'gallery', 'our-memories', 'album', 'wishes', 'story', 'memories', 'birthday']
-    primaryShowcase.forEach(sec => {
-      if ((map[sec]?.length || 0) === 0 && unassignedPhotos.length > 0) {
-        while (unassignedPhotos.length > 0) {
+    // Shared helper to top up [sectionId, targetCount] pairs without duplicating across sections
+    const fillSectionTargets = (targets) => {
+      targets.forEach(([sec, target]) => {
+        while ((map[sec]?.length || 0) < target && unassignedPhotos.length > 0) {
           const next = unassignedPhotos.shift()
-          if (addUnique(sec, next)) break
+          addUnique(sec, next)
         }
-      }
-    })
+      })
+    }
 
-    // Wave B: Fill remaining slots up to each section's clean cap without ever repeating across sections
-    const extraCaps = [
-      ['gallery', 6],
-      ['album', 6],
-      ['our-memories', 4],
-      ['wishes', 4],
-      ['memories', 4],
-      ['story', 3],
-      ['birthday', 2],
-      ['tom-and-jerry', 1],
-      ['sibling-chaos', 1],
-      ['fights', 1],
-      ['bond', 1],
-      ['teddy', 1],
-      ['letter', 1],
+    // Wave A: Guarantee 1 unique photo to all 15 photo sections first (so zero sections are left empty)
+    const primaryShowcase = [
+      'hero', 'gallery', 'our-memories', 'story', 'memories', 'wishes', 'birthday',
+      'tom-and-jerry', 'fights', 'sibling-chaos', 'bond', 'rishta', 'teddy', 'letter', 'brother-songs',
     ]
-    extraCaps.forEach(([sec, target]) => {
-      while ((map[sec]?.length || 0) < target && unassignedPhotos.length > 0) {
-        const next = unassignedPhotos.shift()
-        addUnique(sec, next)
-      }
-    })
+    fillSectionTargets(primaryShowcase.map(sec => [sec, 1]))
 
-    // Any surplus root photos beyond section caps go cleanly round-robin into album & gallery
+    // Wave B: Balanced primary counts matching 33 web-native photos with zero cross-section repeats
+    fillSectionTargets([
+      ['hero', 5],
+      ['gallery', 6],
+      ['our-memories', 4],
+      ['memories', 3],
+      ['wishes', 3],
+      ['story', 2],
+      ['birthday', 2],
+    ])
+
+    // Wave C: When >33 decodable photos exist (e.g., converted JPGs or Safari HEIC), fill all chapters & secondary slots
+    fillSectionTargets([
+      ['c1', 1], ['c2', 1], ['c3', 1], ['c4', 1], ['c5', 1],
+      ['c6', 1], ['c7', 1], ['c8', 1], ['c9', 1], ['c10', 1],
+      ['hero', 7],
+      ['wishes', 8],
+      ['story', 7],
+      ['memories', 8],
+      ['gallery', 12],
+      ['our-memories', 8],
+      ['birthday', 6],
+      ['brother-songs', 3],
+      ['fights', 3],
+      ['bond', 3],
+      ['tom-and-jerry', 2],
+      ['sibling-chaos', 2],
+      ['rishta', 2],
+      ['teddy', 2],
+      ['letter', 2],
+      ['c1', 2], ['c2', 2], ['c3', 2], ['c4', 2], ['c5', 2],
+      ['c6', 2], ['c7', 2], ['c8', 2], ['c9', 2], ['c10', 2],
+    ])
+
+    // Any surplus root photos beyond Wave C go round-robin into gallery & our-memories
     let spillIdx = 0
     while (unassignedPhotos.length > 0) {
-      const targetSec = spillIdx % 2 === 0 ? 'album' : 'gallery'
+      const targetSec = spillIdx % 2 === 0 ? 'gallery' : 'our-memories'
       addUnique(targetSec, unassignedPhotos.shift())
       spillIdx++
     }
@@ -704,14 +793,14 @@ export function useMediaStore() {
     }
 
     return map
-  }, [items])
+  }, [usableItems])
 
   // Explicitly assigned items for Manage Memories list view
   const getSection = useCallback((section) =>
-    items
+    usableItems
       .filter(i => i.section === section)
       .sort((a, b) => a.order - b.order),
-    [items]
+    [usableItems]
   )
 
   // Non-overlapping section photo/video accessor (NEVER repeats another section's photos!)
@@ -722,7 +811,8 @@ export function useMediaStore() {
   }, [allocatedBySection])
 
   return {
-    items,
+    items: usableItems,
+    skippedHeicCount,
     loading,
     sectionLayouts,
     cloudConfig,

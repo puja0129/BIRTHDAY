@@ -161,7 +161,7 @@ function PastelOrbitalRing() {
 function MemoryUniverseFallbackGrid({ allItems, onSelect }) {
   return (
     <div className="memory-fallback-grid">
-      {allItems.slice(0, 6).map((item, idx) => (
+      {allItems.map((item, idx) => (
         <button
           type="button"
           key={item.id}

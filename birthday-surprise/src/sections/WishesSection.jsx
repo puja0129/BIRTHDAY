@@ -131,7 +131,7 @@ function WishScrapbookRow({ wish, index, primaryPhoto, secondaryPhoto, onOpenPho
             index={index}
             onClick={onOpenPhoto}
           />
-          {(meta.layout === 'dual-peek' || meta.layout === 'finale-duo') && secondaryPhoto && (
+          {secondaryPhoto && (
             <WishPolaroid
               photo={secondaryPhoto}
               meta={meta}

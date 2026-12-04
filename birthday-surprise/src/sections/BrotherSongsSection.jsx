@@ -310,8 +310,10 @@ export default function BrotherSongsSection() {
   const resolvedCoverMap = useMemo(() => {
     const map = new Map()
     const usedHere = new Set()
+    const coverStyles = new Set(['vinyl', 'polaroid', 'cd'])
 
     songs.forEach((song, idx) => {
+      if (!coverStyles.has(song?.style || 'vinyl')) return
       const explicit = song?.coverUrl
       if (explicit && !usedHere.has(explicit) && !usedElsewhereUrls.has(explicit)) {
         usedHere.add(explicit)
