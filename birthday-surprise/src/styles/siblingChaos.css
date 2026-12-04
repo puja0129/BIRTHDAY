@@ -278,7 +278,7 @@
 }
 
 .sc-photo-card {
-  width: min(230px, 100%);
+  width: min(255px, 100%);
   background: #ffffff;
   border: 2.5px solid #2d1a14;
   border-radius: 16px;
@@ -286,15 +286,22 @@
   box-shadow: 5px 5px 0 #2d1a14;
   transform: rotate(var(--tilt, 0deg));
   text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
-.sc-photo-card img {
-  width: 100%;
-  aspect-ratio: 4 / 3.4;
-  object-fit: cover;
-  object-position: center 22%;
+.sc-photo-card img,
+.sc-photo-card video {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 280px;
+  object-fit: contain;
   border-radius: 10px;
   margin: 0.45rem 0 0.3rem;
+  display: block;
+  background: #fff8f5;
 }
 
 .sc-photo-card p {

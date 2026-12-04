@@ -3,7 +3,7 @@ import { YE_KAISA_RISHTA_DATA } from '../data/content'
 import { useMedia } from '../context/MediaContext'
 import FloatingDecorations from '../components/FloatingDecorations'
 import SectionDropZone from '../components/SectionDropZone'
-import { SafePhoto, SafeVideo } from '../components/SafeMedia'
+import { SafePhoto, SafeVideo, getMediaFitStyle } from '../components/SafeMedia'
 import '../styles/yeKaisaRishta.css'
 import '../styles/dropzone.css'
 
@@ -226,7 +226,7 @@ export default function YeKaisaRishtaSection() {
                       <SafePhoto
                         src={item.url}
                         alt={item.caption || 'Our bond'}
-                        style={{ objectPosition: item.crop?.position || 'center 22%' }}
+                        style={getMediaFitStyle(item)}
                       />
                     )}
                     {item.caption && <p className="font-hand">{item.caption}</p>}

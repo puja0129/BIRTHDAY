@@ -75,21 +75,27 @@
 }
 
 .bond-float-polaroid {
-  width: 185px;
+  width: min(225px, 100%);
   background: #ffffff;
   padding: 8px 8px 12px;
   border-radius: 14px;
   box-shadow: 0 10px 26px rgba(154, 126, 224, 0.18);
   transform: rotate(var(--tilt, 0deg));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
 .bond-float-polaroid img,
 .bond-float-polaroid video {
-  width: 100%;
-  aspect-ratio: 1;
-  object-fit: cover;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 265px;
+  object-fit: contain;
   border-radius: 8px;
   display: block;
+  background: #fff8f5;
 }
 
 .bond-float-polaroid p {
@@ -101,5 +107,11 @@
 
 @media (max-width: 600px) {
   .bond-texts { padding: 1.5rem 1.25rem; border-radius: 22px; }
-  .bond-float-polaroid { width: 145px; }
+  .bond-float-polaroid { width: calc(50% - 0.7rem); min-width: 145px; }
+  .bond-float-polaroid img,
+  .bond-float-polaroid video { max-height: 225px; }
+}
+
+@media (max-width: 390px) {
+  .bond-float-polaroid { width: 100%; max-width: 260px; }
 }

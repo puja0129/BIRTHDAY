@@ -4,7 +4,7 @@ import { TOM_JERRY_SCENES, TOM_JERRY_STRIP } from '../data/content'
 import { useMedia } from '../context/MediaContext'
 import FloatingDecorations from '../components/FloatingDecorations'
 import SectionDropZone from '../components/SectionDropZone'
-import { SafePhoto, SafeVideo } from '../components/SafeMedia'
+import { SafePhoto, SafeVideo, getMediaFitStyle } from '../components/SafeMedia'
 import '../styles/tomJerry.css'
 import '../styles/dropzone.css'
 
@@ -344,7 +344,7 @@ export default function TomJerrySection() {
                       <SafePhoto
                         src={p.url}
                         alt={p.caption || 'Tom & Jerry sibling moment'}
-                        style={{ objectPosition: p.crop?.position || 'center 22%' }}
+                        style={getMediaFitStyle(p)}
                       />
                     )}
                     <span className="font-hand">{p.caption || 'Tom & Jerry in real life 😂'}</span>

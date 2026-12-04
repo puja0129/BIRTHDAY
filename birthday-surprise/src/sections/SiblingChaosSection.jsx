@@ -5,7 +5,7 @@ import { SIBLING_CHAOS_PANELS, CHAOS_MIXER_PRESETS } from '../data/content'
 import { useMedia } from '../context/MediaContext'
 import FloatingDecorations from '../components/FloatingDecorations'
 import SectionDropZone from '../components/SectionDropZone'
-import { SafePhoto, SafeVideo } from '../components/SafeMedia'
+import { SafePhoto, SafeVideo, getMediaFitStyle } from '../components/SafeMedia'
 import '../styles/siblingChaos.css'
 import '../styles/dropzone.css'
 
@@ -173,7 +173,7 @@ export default function SiblingChaosSection() {
                     <SafePhoto
                       src={item.url}
                       alt={item.caption || 'Sibling chaos'}
-                      style={{ objectPosition: item.crop?.position || 'center 22%' }}
+                      style={getMediaFitStyle(item)}
                     />
                   )}
                   <p className="font-hand">&ldquo;{item.caption || 'No regrets 😂'}&rdquo;</p>

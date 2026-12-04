@@ -4,7 +4,7 @@ import { FIGHT_LINES, FIGHT_DIALOGUES, DRAMATIC_RESULT, SECTION_COPY } from '../
 import { useMedia } from '../context/MediaContext'
 import FloatingDecorations from '../components/FloatingDecorations'
 import SectionDropZone from '../components/SectionDropZone'
-import { SafePhoto, SafeVideo } from '../components/SafeMedia'
+import { SafePhoto, SafeVideo, getMediaFitStyle } from '../components/SafeMedia'
 import '../styles/fights.css'
 import '../styles/dropzone.css'
 
@@ -100,7 +100,7 @@ export default function FightsSection() {
                     <SafePhoto
                       src={item.url}
                       alt={item.caption || 'Funny moment'}
-                      style={{ objectPosition: item.crop?.position || 'center 22%' }}
+                      style={getMediaFitStyle(item)}
                     />
                   )}
                   <p className="font-hand">{item.caption || item.title || 'Caught on camera 😂'}</p>

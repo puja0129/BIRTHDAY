@@ -6,7 +6,7 @@ import { SECTION_COPY } from '../data/content'
 import { useMedia } from '../context/MediaContext'
 import FloatingDecorations from '../components/FloatingDecorations'
 import SectionDropZone from '../components/SectionDropZone'
-import { SafePhoto, SafeVideo } from '../components/SafeMedia'
+import { SafePhoto, SafeVideo, getMediaFitStyle } from '../components/SafeMedia'
 import { NearViewportCanvas } from '../components/DeferredRender'
 import SectionErrorBoundary from '../components/SectionErrorBoundary'
 import '../styles/bond.css'
@@ -145,7 +145,7 @@ export default function BondSection() {
                       <SafePhoto
                         src={item.url}
                         alt={item.caption || 'Our bond'}
-                        style={{ objectPosition: item.crop?.position || 'center 22%' }}
+                        style={getMediaFitStyle(item)}
                       />
                     )}
                     <p className="font-hand">{item.caption || item.title || 'Just us 🤍'}</p>
