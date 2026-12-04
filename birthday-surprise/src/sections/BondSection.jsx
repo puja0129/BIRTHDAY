@@ -70,14 +70,14 @@ function ConnectionRibbon() {
 }
 
 const BOND_TEXTS = [
-  "Funny how two people can fight over the smallest things...",
-  "Yet somehow feel when something isn't right.",
-  "Sometimes, being connected doesn't mean being physically close.",
-  "If one gets angry, the other somehow gets affected too.",
-  "If one is crying, the other sometimes can't hold back.",
-  "Maybe we will never understand how this works.",
-  "But when something happens to you...",
-  "Everything else suddenly stops mattering.",
+  "Weird how two people can fight over the tiniest things...",
+  "and still sense immediately when something feels off.",
+  "Turns out you don't need to live nearby to feel close.",
+  "When you get mad, my mood flips too for zero reason.",
+  "When one starts crying, the other can't hold back either.",
+  "Maybe we won't ever properly explain how this works.",
+  "All I know is whenever something actually happens to you...",
+  "every argument disappears right away.",
 ]
 
 export default function BondSection() {

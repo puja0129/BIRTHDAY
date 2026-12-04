@@ -187,9 +187,13 @@ export default function MemoryUniverseSection() {
 
   const allItems = useMemo(() => {
     const maxItems = isMobile ? 8 : 12
-    const picked = getSectionOrFallback('memories', maxItems, 1, 'photo')
+    const picked = getSectionOrFallback('memories', maxItems, 0, 'photo')
     if (picked.length > 0) return picked
-    return GALLERY_PHOTOS.map(p => ({ ...p, url: p.src }))
+    return GALLERY_PHOTOS.map((p, i) => ({
+      ...p,
+      id: `mem-slot-${i}`,
+      url: p.src,
+    }))
   }, [getSectionOrFallback, isMobile])
 
   useEffect(() => {

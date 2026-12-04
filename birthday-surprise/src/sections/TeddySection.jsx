@@ -9,15 +9,15 @@ import '../styles/teddy.css'
 import '../styles/dropzone.css'
 
 const HUG_NOTES = [
-  "Instant sukoon mode: active 🤍",
-  "Keeping you right beside me 🫂✨",
-  "Not letting go anytime soon 🥹🧸",
-  "Safe comfort delivered straight from this teddy ❤️",
+  "Best feeling ever 🤍",
+  "Feels like you're right here 🫂✨",
+  "Still keeping this teddy forever 🥹🧸",
+  "My comfort buddy every night ❤️",
 ]
 
 export default function TeddySection() {
-  const { getSection } = useMedia()
-  const teddyMedia = getSection('teddy')
+  const { getSectionOrFallback } = useMedia()
+  const teddyMedia = getSectionOrFallback('teddy', 6)
 
   const [hugCount, setHugCount] = useState(0)
   const [hugging, setHugging]   = useState(false)
@@ -179,7 +179,7 @@ export default function TeddySection() {
                   <p className="teddy-charm-status font-hand">
                     {hugCount > 0
                       ? `${HUG_NOTES[(hugCount - 1) % HUG_NOTES.length]} (${hugCount})`
-                      : 'Tap the teddy whenever you miss me 🤍'}
+                      : 'Tap the teddy if you want to smile 🤍'}
                   </p>
                 </div>
               </motion.div>

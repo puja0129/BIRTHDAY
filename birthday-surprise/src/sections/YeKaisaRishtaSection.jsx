@@ -8,8 +8,8 @@ import '../styles/yeKaisaRishta.css'
 import '../styles/dropzone.css'
 
 export default function YeKaisaRishtaSection() {
-  const { getSection } = useMedia()
-  const rishtaPhotos = getSection('rishta')
+  const { getSectionOrFallback } = useMedia()
+  const rishtaPhotos = getSectionOrFallback('rishta', 6)
 
   const closingIdx = YE_KAISA_RISHTA_DATA.partTwoParagraphs.length - 1
 

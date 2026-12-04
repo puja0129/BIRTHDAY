@@ -30,18 +30,18 @@ const KNOWN_SECTIONS = new Set([
 const PASTEL_TINTS = ['#ffd6e8', '#e9e0ff', '#d8f0ff', '#fff4c4', '#daf7e8', '#ffe2cf']
 
 const SIBLING_CAPTIONS = [
-  "One of my favourite random days. 🤍",
-  "The look when pretending not to smile 😂",
-  "Proof we can behave nicely for 2 seconds.",
-  "A little bit of our chaos 🤭",
-  "Our kind of madness ✨",
-  "No explanation needed for this one 💫",
-  "Mr. Drama King caught off guard 😂",
-  "Too much nakhra, too much love ❤️",
-  "Best headache I ever got stuck with 🫶",
-  "Some moments, just us.",
-  "Because normal was never our thing. 🤌🏻",
-  "Memories I wouldn't trade for anything 🤍",
+  "Random day",
+  "For once smiling properly",
+  "Decent picture somehow",
+  "Acting normal for two seconds",
+  "Worth keeping",
+  "Random click",
+  "Rare normal photo",
+  "Caught off guard",
+  "No filter needed",
+  "Just us",
+  "Good day",
+  "Saved this one",
 ]
 
 // Clean raw phone/camera filenames so random IDs don't clutter Polaroid captions
@@ -59,7 +59,7 @@ function deriveCleanCaption(filePath, index, type) {
     return stem.replace(/[_-]+/g, ' ')
   }
   return type === 'video'
-    ? `Caught on camera — part ${index + 1} 🎬`
+    ? `Clip ${index + 1}`
     : SIBLING_CAPTIONS[index % SIBLING_CAPTIONS.length]
 }
 
@@ -68,9 +68,11 @@ function detectSubfolderSection(filePath, defaultSection) {
   const parts = filePath.replace(/^\/?MY\//i, '').split('/')
   if (parts.length > 1) {
     const folder = parts[0].trim().toLowerCase()
-    if (KNOWN_SECTIONS.has(folder)) return folder
+    if (KNOWN_SECTIONS.has(folder)) {
+      return { section: folder, explicitSection: true }
+    }
   }
-  return defaultSection
+  return { section: defaultSection, explicitSection: false }
 }
 
 function buildMediaList(globMap, type, defaultSection) {
@@ -80,9 +82,11 @@ function buildMediaList(globMap, type, defaultSection) {
 
   return entries.map(([path, url], index) => {
     const filename = path.split('/').pop() || `memory-${index + 1}`
+    const detected = detectSubfolderSection(path, defaultSection)
     return {
       id: `my-${path}`,
       builtin: true,
+      explicitSection: detected.explicitSection,
       sourcePath: path,
       url,
       remoteUrl: url,
@@ -93,7 +97,7 @@ function buildMediaList(globMap, type, defaultSection) {
       caption: deriveCleanCaption(path, index, type),
       date: '',
       category: type === 'video' ? 'Funny & Chaotic' : 'Special Days',
-      section: detectSubfolderSection(path, defaultSection),
+      section: detected.section,
       layout: type === 'video' ? 'video-card' : 'polaroid',
       crop: { position: 'center 22%', fit: 'cover' },
       tint: PASTEL_TINTS[index % PASTEL_TINTS.length],
@@ -115,8 +119,8 @@ export const MY_AUDIO_FILES = audioEntries.map(([path, url], index) => {
   const cleanTitle = filename.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').trim()
   return {
     id: `my-song-${index + 1}-${filename}`,
-    title: cleanTitle || `Memory Track ${index + 1}`,
-    artist: 'From Your MY Folder 🎵',
+    title: cleanTitle || `Track ${index + 1}`,
+    artist: 'Added audio track',
     audioUrl: url,
     sourcePath: path,
   }

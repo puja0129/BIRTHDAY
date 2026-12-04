@@ -42,8 +42,8 @@ export default function Footer() {
 
           <p className="footer__hint">
             {clicks < 5
-              ? `Pssst... tap the little heart ${5 - clicks} more time${5 - clicks !== 1 ? 's' : ''} 👀`
-              : 'Okayy you unlocked the tiny extra secret! 🌟'}
+              ? `Psst... tap the little heart ${5 - clicks} more time${5 - clicks !== 1 ? 's' : ''} 👀`
+              : 'Okay, you found the hidden note 🌟'}
           </p>
 
           <motion.button
@@ -95,7 +95,7 @@ export default function Footer() {
                 >
                   🌟
                 </motion.span>
-                <span className="secret-modal__badge">secret unlocked · Mahir only 👀</span>
+                <span className="secret-modal__badge">hidden note · for Mahir 👀</span>
               </div>
 
               <div className="secret-modal__text">

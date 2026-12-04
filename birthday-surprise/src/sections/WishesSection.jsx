@@ -83,10 +83,11 @@ function WishScrapbookRow({ wish, index, primaryPhoto, secondaryPhoto, onOpenPho
   const meta = WISH_SCRAPBOOK_META[index % WISH_SCRAPBOOK_META.length]
   const numLabel = String(index + 1).padStart(2, '0')
   const cardEnterX = index % 2 === 0 ? -28 : 28
+  const hasAnyPhoto = Boolean(primaryPhoto)
 
   return (
     <motion.article
-      className={`wish-row wish-row--${meta.layout}`}
+      className={`wish-row wish-row--${meta.layout} ${!hasAnyPhoto ? 'wish-row--text-only' : ''}`}
       initial={{ opacity: 0, y: 26 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.15 }}
@@ -112,7 +113,6 @@ function WishScrapbookRow({ wish, index, primaryPhoto, secondaryPhoto, onOpenPho
           </motion.span>
         </div>
 
-        {/* Exact original wish text preserved */}
         <p className="wish-card__text">{wish}</p>
 
         <div className="wish-card__footer">
@@ -122,31 +122,33 @@ function WishScrapbookRow({ wish, index, primaryPhoto, secondaryPhoto, onOpenPho
         </div>
       </motion.div>
 
-      {/* Unexpected Scroll-Revealed Polaroids */}
-      <div className="wish-photos-cluster">
-        <WishPolaroid
-          photo={primaryPhoto}
-          meta={meta}
-          index={index}
-          onClick={onOpenPhoto}
-        />
-        {(meta.layout === 'dual-peek' || meta.layout === 'finale-duo') && secondaryPhoto && (
+      {/* Only render polaroids when this row has an assigned unique photo (avoids empty boxes) */}
+      {hasAnyPhoto && (
+        <div className="wish-photos-cluster">
           <WishPolaroid
-            photo={secondaryPhoto}
+            photo={primaryPhoto}
             meta={meta}
-            index={index + 8}
+            index={index}
             onClick={onOpenPhoto}
-            secondary
           />
-        )}
-      </div>
+          {(meta.layout === 'dual-peek' || meta.layout === 'finale-duo') && secondaryPhoto && (
+            <WishPolaroid
+              photo={secondaryPhoto}
+              meta={meta}
+              index={index + 8}
+              onClick={onOpenPhoto}
+              secondary
+            />
+          )}
+        </div>
+      )}
     </motion.article>
   )
 }
 
 export default function WishesSection() {
-  const { getSectionOrFallback, items } = useMedia()
-  const wishesPool = getSectionOrFallback('wishes', 12, 3, 'photo')
+  const { getSectionOrFallback } = useMedia()
+  const wishesPool = getSectionOrFallback('wishes', 16, 0, 'photo')
   const [activePhoto, setActivePhoto] = useState(null)
 
   useEffect(() => {
@@ -160,14 +162,11 @@ export default function WishesSection() {
 
   const photoPool = useMemo(() => {
     const staticPics = GALLERY_PHOTOS.filter(p => p.src).map(p => ({ ...p, url: p.src }))
-    const fallback = wishesPool.length > 0 ? wishesPool : (items.length > 0 ? items : staticPics)
-    return fallback
-  }, [wishesPool, items])
+    return wishesPool.length > 0 ? wishesPool : staticPics
+  }, [wishesPool])
 
-  const getWishPhoto = (slotIdx) => {
-    if (photoPool.length === 0) return null
-    return photoPool[slotIdx % photoPool.length]
-  }
+  // Strict 1-to-1 slot lookup: never modulo-wraps or repeats photos within wishes
+  const getWishPhoto = (slotIdx) => photoPool[slotIdx] || null
 
   return (
     <section id="wishes" className="wishes-section section-padding">

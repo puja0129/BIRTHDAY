@@ -39,6 +39,15 @@
   grid-template-columns: 0.85fr 1.25fr;
 }
 
+.wish-row--text-only {
+  grid-template-columns: minmax(0, 720px);
+  justify-content: center;
+}
+
+.wish-row--text-only .wish-card {
+  order: 0;
+}
+
 .wish-row--float-left .wish-card,
 .wish-row--chaos-side .wish-card {
   order: 2;

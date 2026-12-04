@@ -6,7 +6,7 @@ import '../styles/brotherExe.css'
 
 export default function BrotherExeSection() {
   const [roastMode, setRoastMode]       = useState(true)
-  const [scanMsg, setScanMsg]           = useState('Status: 100% Pagal Brother online — click buttons or stats below 👀')
+  const [scanMsg, setScanMsg]           = useState('Tap any button below to check Mahir’s current mood 👀')
   const [activeAward, setActiveAward]   = useState(SIBLING_AWARDS[0].id)
 
   const selectedAward = SIBLING_AWARDS.find(a => a.id === activeAward) || SIBLING_AWARDS[0]
@@ -25,11 +25,11 @@ export default function BrotherExeSection() {
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.65 }}
         >
-          <span className="section-eyebrow">Official System Diagnostic 💻😂</span>
+          <span className="section-eyebrow">Quick Summary of You 💻😂</span>
           <h2>Running: Brother.exe</h2>
           <div className="divider-glow" />
           <p className="section-subtitle">
-            Puju ran a complete scan on Mahir. Results are dangerously accurate — toggle between Roast &amp; Truth below!
+            Puju’s totally fair report card on Mahir. Switch between Teasing and Honest below!
           </p>
         </motion.div>
 
@@ -133,7 +133,7 @@ export default function BrotherExeSection() {
 
         {/* Sibling Awards Shelf */}
         <div className="awards-block">
-          <p className="awards-heading font-hand">Official Sibling Awards (zero unbiased judges involved 🏆)</p>
+          <p className="awards-heading font-hand">Small Awards (totally fair judging from Puju 🏆)</p>
           <div className="awards-grid">
             {SIBLING_AWARDS.map((award) => (
               <motion.button

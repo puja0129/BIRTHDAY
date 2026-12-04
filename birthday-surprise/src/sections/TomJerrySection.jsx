@@ -9,10 +9,10 @@ import '../styles/tomJerry.css'
 import '../styles/dropzone.css'
 
 const TEASE_REACTIONS = [
-  { label: 'Hide His Charger 🔌', sfx: 'WHERE IS MY CHARGER?! 😾', dropPatience: 22 },
-  { label: 'Steal Last Fries 🍟', sfx: 'YOINK!! TOO SLOW!! 😜', dropPatience: 25 },
-  { label: 'Say "Heran Nai Kar" 😜', sfx: 'YOU LITERALLY STARTED IT!! 🗯️', dropPatience: 18 },
-  { label: 'Drop Peace Cake 🎂', sfx: 'FINE… TRUCE ACCEPTED 🥹🧀', dropPatience: -100 },
+  { label: 'Poke Him Nonstop 👆', sfx: 'OYY BAND KAR CHHOTI!! 😾', dropPatience: 22 },
+  { label: 'Say "Bhai Oyy" 😜', sfx: 'AB KYA CHAHIYE TUJHE?! 😂', dropPatience: 25 },
+  { label: 'Say "Heran Nai Kar" 🗯️', sfx: 'TUMNE HI TOH SHURU KIYA!! 🗯️', dropPatience: 18 },
+  { label: 'Ask "Khaana Khaya?" 🍚', sfx: 'THEEK HAI… TRUCE NOW 🥹🤍', dropPatience: -100 },
 ]
 
 function CartoonCatSvg({ mood }) {
@@ -128,7 +128,7 @@ export default function TomJerrySection() {
 
   const [sceneId, setSceneId]   = useState(TOM_JERRY_SCENES[0].id)
   const [patience, setPatience] = useState(72)
-  const [teaseLog, setTeaseLog] = useState('Click any chaos button below to annoy your cartoon brother 😂')
+  const [teaseLog, setTeaseLog] = useState('Tap any button below to annoy him 😂')
   const [pokeBounce, setBounce] = useState(0)
 
   const scene = TOM_JERRY_SCENES.find(s => s.id === sceneId) || TOM_JERRY_SCENES[0]
@@ -165,11 +165,11 @@ export default function TomJerrySection() {
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.65 }}
         >
-          <span className="section-eyebrow">Live Sibling Cartoon Studio 🐭🐱</span>
-          <h2>Tom &amp; Jerry — Basically Us Every Day</h2>
+          <span className="section-eyebrow">Basically Us Every Day 🐭🐱</span>
+          <h2>Tom &amp; Jerry Energy</h2>
           <div className="divider-glow" />
           <p className="section-subtitle">
-            Half the day chasing &amp; teasing each other like cartoon rivals, the other half secretly making sure the other one is okay 😂🤍
+            Half the time irritating each other nonstop, the other half quietly making sure the other person is okay 😂🤍
           </p>
         </motion.div>
 
@@ -257,7 +257,7 @@ export default function TomJerrySection() {
             <motion.div
               className="tj-actor tj-actor--mouse"
               onClick={() => triggerReaction(TEASE_REACTIONS[1])}
-              title="Tap Puju to dodge & tease!"
+              title="Tap Puju to poke and tease!"
               animate={
                 sceneId === 'chase' ? { x: [0, 32, 0], y: [0, -14, 0] } :
                 sceneId === 'heran' ? { rotate: [-5, 5, -5], y: [0, -10, 0] } :
@@ -334,7 +334,7 @@ export default function TomJerrySection() {
         <SectionDropZone sectionId="tom-and-jerry" label="Tom & Jerry Wall">
           {chaosPhotos.length > 0 && (
             <div className="tj-photo-shelf">
-              <span className="tj-shelf-label font-hand">Caught acting like real-life Tom &amp; Jerry 📸👇</span>
+              <span className="tj-shelf-label font-hand">Our own real-life Tom &amp; Jerry moments 📸👇</span>
               <div className="tj-shelf-row">
                 {chaosPhotos.map((p, i) => (
                   <div key={p.id} className="tj-wall-frame" style={{ '--tilt': `${i % 2 === 0 ? -2.5 : 2.5}deg` }}>
@@ -347,7 +347,7 @@ export default function TomJerrySection() {
                         style={{ objectPosition: p.crop?.position || 'center 22%' }}
                       />
                     )}
-                    <span className="font-hand">{p.caption || 'Certified Chaos Duo 😂'}</span>
+                    <span className="font-hand">{p.caption || 'Tom & Jerry in real life 😂'}</span>
                   </div>
                 ))}
               </div>

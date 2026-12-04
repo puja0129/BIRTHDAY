@@ -17,7 +17,7 @@ export const ALL_SECTIONS = [
   { id: 'gallery',       label: 'Photo Polaroids',  icon: '🖼️', href: '#gallery' },
   { id: 'our-memories',  label: 'Our Memories Book',icon: '🎞️', href: '#our-memories' },
   { id: 'album',         label: 'Photo Album',      icon: '📸', href: '#album' },
-  { id: 'videos',        label: 'Video Madness',    icon: '🎬', href: '#videos' },
+  { id: 'videos',        label: 'Our Videos',       icon: '🎬', href: '#videos' },
   { id: 'tom-and-jerry', label: 'Tom & Jerry Wall', icon: '🐱', href: '#tom-and-jerry' },
   { id: 'sibling-chaos', label: 'Sibling Chaos',    icon: '💥', href: '#sibling-chaos' },
   { id: 'fights',        label: 'Our Fights',       icon: '😂', href: '#fights' },

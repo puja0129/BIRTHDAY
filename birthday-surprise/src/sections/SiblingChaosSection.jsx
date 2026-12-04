@@ -47,12 +47,12 @@ export default function SiblingChaosSection() {
           transition={{ duration: 0.6 }}
         >
           <div className="sc-masthead__top">
-            <span>VOL. 2026 · ISSUE #05-DEC</span>
-            <span>PRICE: ZERO BRAINCELLS 😂</span>
+            <span>5 DEC EDITION</span>
+            <span>NO LOGIC INCLUDED 😂</span>
           </div>
-          <h2>Our Sibling Chaos — The Comic Chronicles</h2>
+          <h2>Our Sibling Chaos</h2>
           <p className="font-hand">
-            Starring: Puju (47 Moods) &amp; Mahir (World&apos;s Biggest Drama King) · Click any comic panel for SFX &amp; secret truth! 💥
+            Starring Puju &amp; Mahir. Tap any comic panel to read the real note underneath 💥
           </p>
         </motion.div>
 
@@ -127,11 +127,11 @@ export default function SiblingChaosSection() {
         >
           <div className="sc-mixer__head">
             <div>
-              <span className="sc-issue-tag">BONUS INTERACTIVE PANEL 🎲</span>
-              <h3>Build / Shuffle a Typical Day Episode</h3>
+              <span className="sc-issue-tag">MAKE YOUR OWN SCENE 🎲</span>
+              <h3>Shuffle How a Typical Fight Goes</h3>
             </div>
             <button type="button" className="sc-shuffle-btn" onClick={shuffleChaosScene}>
-              <Shuffle size={15} /> Shuffle Chaos Scene
+              <Shuffle size={15} /> Shuffle Scene
             </button>
           </div>
 

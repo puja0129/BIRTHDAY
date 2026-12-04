@@ -39,11 +39,11 @@ export default function CareHubSection() {
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.65 }}
         >
-          <span className="section-eyebrow">Open Whenever Needed 💌</span>
+          <span className="section-eyebrow">Whenever You Feel Like Reading 💌</span>
           <h2>When You Need Your Puju</h2>
           <div className="divider-glow" />
           <p className="section-subtitle">
-            Tap whichever mood you&apos;re in today — plus our completely ridiculous unwritten rules &amp; Puju&apos;s random drop box.
+            Pick whichever mood fits today, check off our silly rules, or pull a quick note below.
           </p>
         </motion.div>
 
@@ -93,8 +93,8 @@ export default function CareHubSection() {
             <div className="rules-notepad__spiral" aria-hidden="true">
               {Array.from({ length: 8 }).map((_, i) => <span key={i} />)}
             </div>
-            <h3 className="rules-notepad__title">📜 Our Unwritten Sibling Rules</h3>
-            <p className="rules-notepad__sub">Tap any rule to stamp it agreed (no appeals accepted 😂):</p>
+            <h3 className="rules-notepad__title">📜 Our Unwritten Rules</h3>
+            <p className="rules-notepad__sub">Tap any line to tick it off (no arguments 😂):</p>
 
             <ul className="rules-list">
               {UNWRITTEN_RULES.map((rule, idx) => (
@@ -122,8 +122,8 @@ export default function CareHubSection() {
             viewport={{ once: true, amount: 0.15 }}
             transition={{ duration: 0.65 }}
           >
-            <span className="surprise-box__eyebrow">🎁 Random Puju Surprise Jar</span>
-            <h3 className="surprise-box__title">Tap for a sudden roast, inside joke, or soft truth</h3>
+            <span className="surprise-box__eyebrow">🎁 Random Note Jar</span>
+            <h3 className="surprise-box__title">Tap for a quick roast, tease, or honest note</h3>
 
             <AnimatePresence mode="wait">
               <motion.div

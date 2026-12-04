@@ -1,5 +1,5 @@
 import { motion, useScroll, useTransform, AnimatePresence } from 'framer-motion'
-import { useRef, useState } from 'react'
+import { useRef, useState, useEffect } from 'react'
 import { TIMELINE_MEMORIES, SECTION_COPY } from '../data/content'
 import { useMedia } from '../context/MediaContext'
 import FloatingDecorations from '../components/FloatingDecorations'
@@ -62,11 +62,8 @@ function TimelineEntry({ memory, mediaItem, index, onOpenMedia }) {
 
 export default function TimelineSection() {
   const ref = useRef(null)
-  const { getSection, getSectionOrFallback } = useMedia()
-  const explicitStory = getSection('story')
-  const storyMedia = explicitStory.length > 0
-    ? explicitStory
-    : getSectionOrFallback('story', TIMELINE_MEMORIES.length, 2, 'photo')
+  const { getSectionOrFallback } = useMedia()
+  const storyMedia = getSectionOrFallback('story', TIMELINE_MEMORIES.length + 6)
   const [activeMedia, setActiveMedia] = useState(null)
 
   useEffect(() => {
@@ -82,8 +79,8 @@ export default function TimelineSection() {
   const lineHeight = useTransform(scrollYProgress, [0, 1], ['0%', '100%'])
 
   // Extra story uploads beyond the 7 timeline slots appear cleanly below as a story strip
-  const extraMedia = explicitStory.length > TIMELINE_MEMORIES.length
-    ? explicitStory.slice(TIMELINE_MEMORIES.length)
+  const extraMedia = storyMedia.length > TIMELINE_MEMORIES.length
+    ? storyMedia.slice(TIMELINE_MEMORIES.length)
     : []
 
   return (

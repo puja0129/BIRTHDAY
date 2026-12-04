@@ -202,8 +202,23 @@ function SongCardArtwork({ song, isPlaying, coverPhoto }) {
 }
 
 export default function BrotherSongsSection() {
-  const { items: mediaItems } = useMedia()
-  const availablePhotos = useMemo(() => mediaItems.filter(m => m.type === 'photo'), [mediaItems])
+  const { getSectionOrFallback, allocatedBySection } = useMedia()
+  const availablePhotos = useMemo(
+    () => getSectionOrFallback('brother-songs', 12, 0, 'photo'),
+    [getSectionOrFallback]
+  )
+
+  const usedElsewhereUrls = useMemo(() => {
+    const urls = new Set()
+    Object.entries(allocatedBySection || {}).forEach(([secId, list]) => {
+      if (secId === 'brother-songs' || !Array.isArray(list)) return
+      list.forEach(it => {
+        if (it?.url) urls.add(it.url)
+        if (it?.remoteUrl) urls.add(it.remoteUrl)
+      })
+    })
+    return urls
+  }, [allocatedBySection])
 
   const [songs, setSongs]             = useState(buildInitialSongs)
   const [blobUrls, setBlobUrls]       = useState({})
@@ -292,11 +307,29 @@ export default function BrotherSongsSection() {
     return bundled?.audioUrl || null
   }, [blobUrls])
 
+  const resolvedCoverMap = useMemo(() => {
+    const map = new Map()
+    const usedHere = new Set()
+
+    songs.forEach((song, idx) => {
+      const explicit = song?.coverUrl
+      if (explicit && !usedHere.has(explicit) && !usedElsewhereUrls.has(explicit)) {
+        usedHere.add(explicit)
+        map.set(song.id || idx, explicit)
+        return
+      }
+      const nextUnique = availablePhotos.find(p => p?.url && !usedHere.has(p.url) && !usedElsewhereUrls.has(p.url))
+      if (nextUnique?.url) {
+        usedHere.add(nextUnique.url)
+        map.set(song.id || idx, nextUnique.url)
+      }
+    })
+    return map
+  }, [songs, availablePhotos, usedElsewhereUrls])
+
   const resolveCoverSrc = useCallback((song, index) => {
-    if (song?.coverUrl) return song.coverUrl
-    if (availablePhotos.length > 0) return availablePhotos[index % availablePhotos.length].url
-    return null
-  }, [availablePhotos])
+    return resolvedCoverMap.get(song?.id || index) || null
+  }, [resolvedCoverMap])
 
   const stopAllEngines = useCallback(() => {
     sessionTokenRef.current += 1
@@ -651,11 +684,11 @@ export default function BrotherSongsSection() {
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.65 }}
         >
-          <span className="section-eyebrow">Playlist From Puju&apos;s Headphones 🎧</span>
-          <h2>Brother Songs — Our 30-Second Mixtape</h2>
+          <span className="section-eyebrow">Songs That Remind Me of You 🎧</span>
+          <h2>Brother Songs</h2>
           <div className="divider-glow" />
           <p className="section-subtitle">
-            Every track plays an exact <strong>30-second preview</strong> — upload your own MP3s or tweak songs anytime without overlapping audio.
+            Each track plays a clean <strong>30-second preview</strong>. Add your own MP3s or swap songs anytime without audio overlapping.
           </p>
         </motion.div>
 

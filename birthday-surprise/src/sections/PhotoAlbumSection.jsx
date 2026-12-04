@@ -38,25 +38,26 @@ function getSectionTag(section) {
 }
 
 function makePhotoDedupeKey(item) {
-  if (item.sourcePath) return `path:${item.sourcePath.toLowerCase()}`
+  if (item.contentHash) return `hash:${item.contentHash}`
+  if (item.url && !item.url.startsWith('blob:')) return `url:${item.url}`
   if (item.remoteUrl && !item.remoteUrl.startsWith('blob:')) return `url:${item.remoteUrl}`
   if (item.blob && item.blob.name) return `file:${item.blob.name.toLowerCase()}::${item.blob.size || 0}`
-  if (item.url && !item.url.startsWith('blob:')) return `url:${item.url}`
+  if (item.sourcePath) return `path:${item.sourcePath.replace(/\\/g, '/').toLowerCase()}`
   return `id:${item.id}`
 }
 
 export default function PhotoAlbumSection() {
-  const { items } = useMedia()
+  const { getSectionOrFallback } = useMedia()
   const [page, setPage]               = useState(1)
   const [lightboxIdx, setLightboxIdx] = useState(null)
 
-  // Collect ALL available website photos from the shared store (plus any static images), deduplicated cleanly
+  // Strictly unique album photos (never repeating photos used in other sections)
   const albumPhotos = useMemo(() => {
     const seenKeys = new Set()
     const collected = []
 
-    const storePhotos = (items || [])
-      .filter(it => it.type === 'photo' && (it.url || it.remoteUrl || it.src))
+    const storePhotos = getSectionOrFallback('album', 60, 0, 'photo')
+      .filter(it => it.url || it.remoteUrl || it.src)
       .sort((a, b) => (a.order ?? 999) - (b.order ?? 999))
 
     const staticFallback = GALLERY_PHOTOS
@@ -65,7 +66,7 @@ export default function PhotoAlbumSection() {
         ...p,
         type: 'photo',
         url: p.src,
-        section: 'gallery',
+        section: 'album',
         order: 10000 + idx,
       }))
 
@@ -77,7 +78,7 @@ export default function PhotoAlbumSection() {
     })
 
     return collected
-  }, [items])
+  }, [getSectionOrFallback])
 
   const totalPages = Math.max(1, Math.ceil(albumPhotos.length / PHOTOS_PER_PAGE))
   const safePage   = Math.min(page, totalPages)
@@ -144,11 +145,11 @@ export default function PhotoAlbumSection() {
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.65 }}
         >
-          <span className="section-eyebrow">Puju&apos;s Keepsake Album for Mahir 📸🤍</span>
+          <span className="section-eyebrow">Puju&apos;s Extra Keepsakes for Mahir 📸🤍</span>
           <h2>Our Little Photo Album</h2>
           <div className="divider-glow" />
           <p className="section-subtitle">
-            Every photo gathered in one warm scrapbook — tap any frame to open it fullscreen in its natural shape.
+            Extra snapshots saved in one warm corner. Add dedicated album pictures anytime, or tap any frame to open it fullscreen.
           </p>
         </motion.div>
 
@@ -253,7 +254,7 @@ export default function PhotoAlbumSection() {
                       <div className="album-card__meta">
                         {item.title && <p className="album-card__title">{item.title}</p>}
                         <p className="album-card__caption font-hand">
-                          {item.caption || 'Little piece of our chaos 🤍'}
+                          {item.caption || 'Just another nice moment 🤍'}
                         </p>
                         <div className="album-card__footer">
                           <span className="album-card__tag">{getSectionTag(item.section)}</span>
@@ -270,7 +271,7 @@ export default function PhotoAlbumSection() {
               <span className="album-empty__icon">📷🤍</span>
               <h3 className="font-serif">Our Photo Album is waiting!</h3>
               <p>
-                Drop any photos here or upload them in <strong>🎨 Manage Memories</strong> — every photo across the site automatically gathers right here.
+                Drop more photos here or add dedicated pictures into <code>MY/album/</code> (or via <strong>🎨 Manage Memories</strong>) so every section keeps its own unique pics.
               </p>
             </div>
           )}

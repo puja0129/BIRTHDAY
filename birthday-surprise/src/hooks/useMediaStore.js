@@ -4,7 +4,7 @@
  * Automatically preloads all photos & videos from d:\mahi\birthday-surprise\MY\
  * while persisting user uploads, edits, captions, crops, order, and soft deletes.
  */
-import { useState, useEffect, useCallback, useRef } from 'react'
+import { useState, useEffect, useCallback, useRef, useMemo } from 'react'
 import { SITE_CONFIG } from '../data/content'
 import { MY_MEDIA } from '../data/myMedia'
 
@@ -110,6 +110,42 @@ async function uploadToCloudinary(file, config) {
   if (!res.ok) throw new Error(`Cloudinary upload failed (${res.status})`)
   const data = await res.json()
   return data.secure_url || null
+}
+
+  // ── SHA-256 exact byte hash (catches identical photo files even under different filenames/paths)
+async function computeContentHash(url, blob = null) {
+  try {
+    let buffer
+    if (blob && typeof blob.arrayBuffer === 'function') {
+      buffer = await blob.arrayBuffer()
+    } else if (url) {
+      const res = await fetch(url)
+      if (!res.ok) return null
+      buffer = await res.arrayBuffer()
+    } else {
+      return null
+    }
+    if (typeof crypto !== 'undefined' && crypto.subtle?.digest) {
+      const digest = await crypto.subtle.digest('SHA-256', buffer)
+      return Array.from(new Uint8Array(digest))
+        .map(b => b.toString(16).padStart(2, '0'))
+        .join('')
+    }
+    // Pure JS 64-bit byte signature fallback (size + sampled FNV-1a) if crypto.subtle is unavailable
+    const bytes = new Uint8Array(buffer)
+    let h1 = 0x811c9dc5
+    let h2 = 0x9e3779b9
+    const step = Math.max(1, Math.floor(bytes.length / 4096))
+    for (let i = 0; i < bytes.length; i += step) {
+      h1 ^= bytes[i]
+      h1 = Math.imul(h1, 0x01000193)
+      h2 ^= bytes[bytes.length - 1 - i]
+      h2 = Math.imul(h2, 0x85ebca6b)
+    }
+    return `fnv:${bytes.length}:${(h1 >>> 0).toString(16)}:${(h2 >>> 0).toString(16)}`
+  } catch {
+    return null
+  }
 }
 
 function normalizeMetaItem(id, m = {}, blob = null) {
@@ -279,6 +315,26 @@ export function useMediaStore() {
 
         loaded.sort((a, b) => a.order - b.order)
         if (active) setItems(loaded)
+
+        // Compute exact SHA-256 content hashes for photos in the background so duplicate files
+        // under different filenames or between MY/ and local uploads are never displayed twice.
+        const hashable = loaded.filter(it => it.type === 'photo' && (it.blob || it.url))
+        const hashUpdates = new Map()
+        for (let i = 0; i < hashable.length; i += 4) {
+          if (!active) break
+          const chunk = hashable.slice(i, i + 4)
+          await Promise.all(
+            chunk.map(async (it) => {
+              const hash = await computeContentHash(it.url, it.blob)
+              if (hash) hashUpdates.set(it.id, hash)
+            })
+          )
+        }
+        if (active && hashUpdates.size > 0) {
+          setItems(prev => prev.map(it => (
+            hashUpdates.has(it.id) ? { ...it, contentHash: hashUpdates.get(it.id) } : it
+          )))
+        }
       } catch (err) {
         console.error('[MediaStore] Load error:', err)
       } finally {
@@ -313,6 +369,7 @@ export function useMediaStore() {
       }
 
       const type = file.type.startsWith('video') ? 'video' : 'photo'
+      const contentHash = type === 'photo' ? await computeContentHash(localUrl, file) : null
       const record = normalizeMetaItem(id, {
         type,
         name: file.name,
@@ -321,6 +378,7 @@ export function useMediaStore() {
         date: '',
         category: defaultCategory,
         section: targetSection,
+        userAssigned: Boolean(targetSection),
         layout: type === 'video' ? 'video-card' : 'polaroid',
         crop: { position: 'center 22%', fit: 'cover' },
         order: baseOrder++,
@@ -328,7 +386,7 @@ export function useMediaStore() {
       }, file)
 
       meta[id] = record
-      newItems.push({ ...record, url: remoteUrl || localUrl, blob: file })
+      newItems.push({ ...record, url: remoteUrl || localUrl, blob: file, contentHash })
     }
 
     saveJSON(META_KEY, meta)
@@ -381,11 +439,11 @@ export function useMediaStore() {
   }, [pushSnapshot, sectionLayouts])
 
   const assignToSection = useCallback((id, section) => {
-    updateItem(id, { section })
+    updateItem(id, { section, userAssigned: Boolean(section) })
   }, [updateItem])
 
   const unassignFromSection = useCallback((id) => {
-    updateItem(id, { section: null })
+    updateItem(id, { section: null, userAssigned: false })
   }, [updateItem])
 
   const removeItem = useCallback(async (id) => {
@@ -556,7 +614,99 @@ export function useMediaStore() {
     }
   }, [pushSnapshot, sectionLayouts])
 
-  // Explicitly assigned items for a section
+  // Canonical deduplication key so identical files never repeat across or within sections
+  const getCanonicalKey = (item) => {
+    if (item?.contentHash) return `hash:${item.contentHash}`
+    if (item?.url && !String(item.url).startsWith('blob:')) return `url:${item.url}`
+    if (item?.remoteUrl && !String(item.remoteUrl).startsWith('blob:')) return `url:${item.remoteUrl}`
+    if (item?.blob?.name) return `blob:${item.blob.name.toLowerCase()}::${item.blob.size || 0}`
+    if (item?.sourcePath) return `path:${item.sourcePath.replace(/\\/g, '/').toLowerCase()}`
+    return `id:${item?.id}`
+  }
+
+  // Strictly disjoint per-section allocation: zero cross-section photo repetition!
+  const allocatedBySection = useMemo(() => {
+    const map = {}
+    const usedKeys = new Set()
+    const sorted = [...items].sort((a, b) => (a.order ?? 999) - (b.order ?? 999))
+
+    const addUnique = (sectionId, item) => {
+      if (!item) return false
+      const key = getCanonicalKey(item)
+      if (usedKeys.has(key)) return false
+      usedKeys.add(key)
+      if (!map[sectionId]) map[sectionId] = []
+      map[sectionId].push(item)
+      return true
+    }
+
+    // 1. Honor explicit subfolder (MY/<section>/...) and manual user assignments first,
+    //    prioritizing subfolder items over manual/unstructured overrides if identical.
+    sorted
+      .filter(item => {
+        const movedFromDefault = Boolean(item.section && item.section !== 'gallery' && item.section !== 'videos')
+        return Boolean(item.section && (!item.builtin || item.explicitSection || item.userAssigned || movedFromDefault))
+      })
+      .sort((a, b) => Number(Boolean(b.explicitSection)) - Number(Boolean(a.explicitSection)))
+      .forEach(item => {
+        addUnique(item.section, item)
+      })
+
+    // 2. Remaining unassigned pooled photos (root MY/ items & unassigned library photos)
+    const unassignedPhotos = sorted.filter(it => it.type === 'photo' && !usedKeys.has(getCanonicalKey(it)))
+    const unassignedVideos = sorted.filter(it => it.type === 'video' && !usedKeys.has(getCanonicalKey(it)))
+
+    // Wave A: Give every major showcase section up to 1 unique photo first (only if none explicitly assigned)
+    const primaryShowcase = ['hero', 'gallery', 'our-memories', 'album', 'wishes', 'story', 'memories', 'birthday']
+    primaryShowcase.forEach(sec => {
+      if ((map[sec]?.length || 0) === 0 && unassignedPhotos.length > 0) {
+        while (unassignedPhotos.length > 0) {
+          const next = unassignedPhotos.shift()
+          if (addUnique(sec, next)) break
+        }
+      }
+    })
+
+    // Wave B: Fill remaining slots up to each section's clean cap without ever repeating across sections
+    const extraCaps = [
+      ['gallery', 6],
+      ['album', 6],
+      ['our-memories', 4],
+      ['wishes', 4],
+      ['memories', 4],
+      ['story', 3],
+      ['birthday', 2],
+      ['tom-and-jerry', 1],
+      ['sibling-chaos', 1],
+      ['fights', 1],
+      ['bond', 1],
+      ['teddy', 1],
+      ['letter', 1],
+    ]
+    extraCaps.forEach(([sec, target]) => {
+      while ((map[sec]?.length || 0) < target && unassignedPhotos.length > 0) {
+        const next = unassignedPhotos.shift()
+        addUnique(sec, next)
+      }
+    })
+
+    // Any surplus root photos beyond section caps go cleanly round-robin into album & gallery
+    let spillIdx = 0
+    while (unassignedPhotos.length > 0) {
+      const targetSec = spillIdx % 2 === 0 ? 'album' : 'gallery'
+      addUnique(targetSec, unassignedPhotos.shift())
+      spillIdx++
+    }
+
+    // Distribute pooled videos strictly into videos first
+    while (unassignedVideos.length > 0) {
+      addUnique('videos', unassignedVideos.shift())
+    }
+
+    return map
+  }, [items])
+
+  // Explicitly assigned items for Manage Memories list view
   const getSection = useCallback((section) =>
     items
       .filter(i => i.section === section)
@@ -564,24 +714,12 @@ export function useMediaStore() {
     [items]
   )
 
-  // Auto-fills sections cleanly using MY photos when no section-specific overrides exist
-  const getSectionOrFallback = useCallback((section, count = 4, offset = 0, typeFilter = 'photo') => {
-    const direct = getSection(section)
-    if (direct.length > 0) return direct
-
-    const pool = items
-      .filter(i => !typeFilter || i.type === typeFilter)
-      .sort((a, b) => a.order - b.order)
-
-    if (pool.length === 0) return []
-
-    const limit = Math.min(count, pool.length)
-    const selected = []
-    for (let i = 0; i < limit; i++) {
-      selected.push(pool[(offset + i) % pool.length])
-    }
-    return selected
-  }, [getSection, items])
+  // Non-overlapping section photo/video accessor (NEVER repeats another section's photos!)
+  const getSectionOrFallback = useCallback((section, count = 12, _offset = 0, typeFilter = null) => {
+    const list = allocatedBySection[section] || []
+    const filtered = typeFilter ? list.filter(i => i.type === typeFilter) : list
+    return filtered.slice(0, count)
+  }, [allocatedBySection])
 
   return {
     items,
@@ -608,5 +746,6 @@ export function useMediaStore() {
     importManifest,
     getSection,
     getSectionOrFallback,
+    allocatedBySection,
   }
 }

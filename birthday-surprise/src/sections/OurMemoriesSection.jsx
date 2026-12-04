@@ -43,7 +43,7 @@ function MemoryMediaTile({ item, className = '', onClick, playVideoControls = fa
 }
 
 export default function OurMemoriesSection() {
-  const { items, getSection, addFiles } = useMedia()
+  const { getSectionOrFallback, addFiles } = useMedia()
   const fileInputRef = useRef(null)
 
   const [mode, setMode]           = useState('flipbook')
@@ -53,25 +53,39 @@ export default function OurMemoriesSection() {
   const [lightboxItem, setLightbox] = useState(null)
   const [uploading, setUploading] = useState(false)
 
-  // Combine dedicated 'our-memories' items first, plus other real MY photos & videos without duplicates
-  const memoryMedia = useMemo(() => {
-    const dedicated = getSection('our-memories')
-    const seen = new Set(dedicated.map(d => d.id))
-    const rest = items.filter(it => !seen.has(it.id))
-    return [...dedicated, ...rest]
-  }, [getSection, items])
+  // Strictly unique media allocated to Our Memories (no cross-section duplication)
+  const memoryMedia = useMemo(
+    () => getSectionOrFallback('our-memories', 30),
+    [getSectionOrFallback]
+  )
 
-  // Build spreads so every curated spread + extra uploaded media always gets a page
+  // Build spreads cleanly with ZERO intra-section photo duplication:
+  // If <= 4 items exist, spread them 1-per-spread across spreads instead of repeating item[0].
   const spreads = useMemo(() => {
-    const base = OUR_MEMORIES_SPREADS.map((sp, i) => {
-      const pairStart = i * 2
-      const primary = memoryMedia[pairStart] || null
-      const secondary = memoryMedia[pairStart + 1] || null
-      return { ...sp, items: [primary, secondary].filter(Boolean) }
-    })
+    if (memoryMedia.length === 0) {
+      return OUR_MEMORIES_SPREADS.map(sp => ({ ...sp, items: [] }))
+    }
+
+    const baseCount = OUR_MEMORIES_SPREADS.length
+    const buckets = OUR_MEMORIES_SPREADS.map(() => [])
+
+    if (memoryMedia.length <= baseCount) {
+      memoryMedia.forEach((item, idx) => {
+        buckets[idx].push(item)
+      })
+    } else {
+      const basePool = memoryMedia.slice(0, baseCount * 2)
+      basePool.forEach((item, idx) => {
+        buckets[idx % baseCount].push(item)
+      })
+    }
+
+    const base = OUR_MEMORIES_SPREADS
+      .map((sp, i) => ({ ...sp, items: buckets[i] }))
+      .filter(sp => sp.items.length > 0)
 
     // Append extra flipbook spreads automatically whenever media exceeds 8 items
-    const extraOffset = OUR_MEMORIES_SPREADS.length * 2
+    const extraOffset = baseCount * 2
     for (let i = extraOffset; i < memoryMedia.length; i += 3) {
       const slice = memoryMedia.slice(i, i + 3)
       const spreadNum = base.length + 1
@@ -79,11 +93,11 @@ export default function OurMemoriesSection() {
         id: `spread-extra-${spreadNum}`,
         chapterTag: `Page ${String(spreadNum).padStart(2, '0')} · Bonus Scrapbook Collage`,
         dateLabel: 'Added Memories 📸🎬',
-        title: 'More of our unfiltered chaos together',
-        story: 'Every extra picture & clip tucked neatly into the next page of our memory book — flip anytime.',
+        title: 'More of our random memories together',
+        story: 'Extra pictures and clips added right into our memory book so we can flip through them anytime.',
         doodle: '🫂',
         paperTint: spreadNum % 2 === 0 ? '#fdf4ff' : '#fff8ed',
-        sticker: 'Still collecting moments, Pagal Bhai ❤️',
+        sticker: 'Still adding new moments, Pagal Bhai ❤️',
         items: slice,
       })
     }
@@ -144,10 +158,10 @@ export default function OurMemoriesSection() {
           transition={{ duration: 0.65 }}
         >
           <span className="section-eyebrow">Flip Through Together 🎞️🫂</span>
-          <h2>Our Memories — Scrapbook &amp; Reels</h2>
+          <h2>Our Memories</h2>
           <div className="divider-glow" />
           <p className="section-subtitle">
-            Pictures, videos, and little stories side by side — turn the book pages, watch memory slides, or drop in new clips anytime.
+            Pictures, short clips, and stories side by side. Flip the book pages, run slides, or add new ones anytime.
           </p>
         </motion.div>
 
@@ -207,7 +221,7 @@ export default function OurMemoriesSection() {
                     exit={{ opacity: 0, rotateY: 6, x: -18 }}
                     transition={{ duration: 0.38 }}
                   >
-                    {/* Left Book Page: Story + First Frame */}
+                    {/* Left Book Page: Chapter Story */}
                     <div className="om-page om-page--left">
                       <div className="om-page-head">
                         <span className="om-chapter-pill">{currentSpread.chapterTag}</span>
@@ -218,7 +232,7 @@ export default function OurMemoriesSection() {
                       <h3 className="om-page-title">{currentSpread.title}</h3>
                       <p className="om-page-story">{currentSpread.story}</p>
 
-                      {currentSpread.items[0] ? (
+                      {currentSpread.items.length >= 2 && currentSpread.items[0] ? (
                         <motion.div
                           className="om-polaroid-slot"
                           whileHover={{ rotate: 0, scale: 1.03 }}
@@ -227,6 +241,11 @@ export default function OurMemoriesSection() {
                           <span className="om-tape" aria-hidden="true" />
                           <MemoryMediaTile item={currentSpread.items[0]} />
                         </motion.div>
+                      ) : currentSpread.items.length === 1 ? (
+                        <div className="om-sticky-quote om-sticky-quote--left">
+                          <span>📌</span>
+                          <p className="font-hand">{currentSpread.sticker}</p>
+                        </div>
                       ) : (
                         <div className="om-empty-slot" onClick={() => fileInputRef.current?.click()}>
                           <span>📸</span>
@@ -235,43 +254,51 @@ export default function OurMemoriesSection() {
                       )}
                     </div>
 
-                    {/* Right Book Page: Collage / Video + Handwritten Sticky Note */}
+                    {/* Right Book Page: Unique Photos / Sticky Quote (never duplicates Left page photo!) */}
                     <div className="om-page om-page--right">
                       {currentSpread.items.length >= 2 ? (
-                        <div className={`om-collage-stack om-collage-stack--n${Math.min(currentSpread.items.length, 3)}`}>
-                          {currentSpread.items.slice(1).map((it, idx) => (
-                            <motion.div
-                              key={it.id}
-                              className="om-collage-frame"
-                              style={{ '--tilt': `${idx % 2 === 0 ? 2 : -2}deg` }}
-                              whileHover={{ scale: 1.03, rotate: 0 }}
-                              onClick={() => setLightbox(it)}
-                            >
-                              <MemoryMediaTile item={it} playVideoControls={it.type === 'video'} />
-                            </motion.div>
-                          ))}
-                        </div>
+                        <>
+                          <div className={`om-collage-stack om-collage-stack--n${Math.min(currentSpread.items.length - 1, 2)}`}>
+                            {currentSpread.items.slice(1).map((it, idx) => (
+                              <motion.div
+                                key={it.id}
+                                className="om-collage-frame"
+                                style={{ '--tilt': `${idx % 2 === 0 ? 2 : -2}deg` }}
+                                whileHover={{ scale: 1.03, rotate: 0 }}
+                                onClick={() => setLightbox(it)}
+                              >
+                                <MemoryMediaTile item={it} playVideoControls={it.type === 'video'} />
+                              </motion.div>
+                            ))}
+                          </div>
+                          <div className="om-sticky-quote">
+                            <span>📌</span>
+                            <p className="font-hand">{currentSpread.sticker}</p>
+                          </div>
+                        </>
                       ) : currentSpread.items[0] ? (
                         <div className="om-collage-single">
                           <motion.div
                             className="om-collage-frame"
-                            whileHover={{ scale: 1.03 }}
+                            whileHover={{ scale: 1.03, rotate: 0 }}
                             onClick={() => setLightbox(currentSpread.items[0])}
                           >
+                            <span className="om-tape" aria-hidden="true" />
                             <MemoryMediaTile item={currentSpread.items[0]} playVideoControls={currentSpread.items[0].type === 'video'} />
                           </motion.div>
                         </div>
                       ) : (
-                        <div className="om-empty-slot" onClick={() => fileInputRef.current?.click()}>
-                          <span>🎬</span>
-                          <p>Drop mixed photos or videos right here ✨</p>
-                        </div>
+                        <>
+                          <div className="om-empty-slot" onClick={() => fileInputRef.current?.click()}>
+                            <span>🎬</span>
+                            <p>Drop mixed photos or videos right here ✨</p>
+                          </div>
+                          <div className="om-sticky-quote">
+                            <span>📌</span>
+                            <p className="font-hand">{currentSpread.sticker}</p>
+                          </div>
+                        </>
                       )}
-
-                      <div className="om-sticky-quote">
-                        <span>📌</span>
-                        <p className="font-hand">{currentSpread.sticker}</p>
-                      </div>
                     </div>
                   </motion.div>
                 </AnimatePresence>
@@ -408,7 +435,7 @@ export default function OurMemoriesSection() {
               {spreads.map((sp, i) => (
                 <motion.div
                   key={sp.id}
-                  className={`om-tl-card ${i % 2 === 0 ? 'om-tl-card--left' : 'om-tl-card--right'}`}
+                  className={`om-tl-card ${sp.items.length === 0 ? 'om-tl-card--text-only' : i % 2 === 0 ? 'om-tl-card--left' : 'om-tl-card--right'}`}
                   style={{ '--tl-bg': sp.paperTint }}
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}

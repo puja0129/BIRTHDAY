@@ -42,7 +42,7 @@ function EnvelopeCssFallback({ unsealed, onClick }) {
       <span className="hero-envelope-fallback__flap" />
       <span className="hero-envelope-fallback__seal">{unsealed ? '💖' : '💌'}</span>
       <span className="hero-envelope-fallback__text font-hand">
-        {unsealed ? 'Unsealed for Mahir ✨' : 'For My Pagal Bhai 🎀'}
+        {unsealed ? 'Opened for Mahir ✨' : 'Tap to Open 🎀'}
       </span>
     </button>
   )
@@ -98,10 +98,9 @@ export default function HeroSection({ onEnter, hasEntered }) {
   const webglOk    = useWebGLSupport()
 
   const heroPhotos = useMemo(() => {
-    const picked = getSectionOrFallback('hero', 5, 0, 'photo')
+    const picked = getSectionOrFallback('hero', 7, 0, 'photo')
     const staticPics = GALLERY_PHOTOS.filter(p => p.src).map(p => ({ ...p, url: p.src }))
-    const combined = picked.length > 0 ? picked : staticPics
-    return [0, 1, 2, 3, 4].map(idx => combined[idx] || null)
+    return picked.length > 0 ? picked : staticPics
   }, [getSectionOrFallback])
 
   // Direct DOM parallax transform without triggering full React tree re-renders
@@ -196,7 +195,7 @@ export default function HeroSection({ onEnter, hasEntered }) {
                     entering={entering}
                     pointerRef={pointerRef}
                     onToggleEnvelope={handleToggleEnvelope}
-                    heroPhotos={heroPhotos}
+                    heroPhotos={heroPhotos.slice(5, 7)}
                     isMobile={isMobile}
                   />
                 </Suspense>
@@ -211,7 +210,7 @@ export default function HeroSection({ onEnter, hasEntered }) {
             className={`hero__envelope-pill ${unsealed ? 'hero__envelope-pill--open' : ''}`}
             onClick={handleToggleEnvelope}
           >
-            {unsealed ? '💌 Unsealed! Tap to fold back' : '💌 Tap the 3D envelope to unseal Puju’s secret card!'}
+            {unsealed ? '💌 Opened! Tap to close back' : '💌 Tap the envelope to open Puju’s note'}
           </button>
 
           {/* Pop-out ticket revealed when the 3D envelope unseals */}
@@ -226,7 +225,7 @@ export default function HeroSection({ onEnter, hasEntered }) {
               >
                 <span>🎀</span>
                 <p>
-                  <strong>Official 5 December Pass:</strong> Unlimited leg-pulling, zero drama timeouts &amp; mandatory feeding for Mr. Drama King — approved by Puju! 😂❤️
+                  <strong>5 December Pass:</strong> Unlimited teasing, full masti, and mandatory khaana checks all day from Puju 😂❤️
                 </p>
               </motion.div>
             )}
@@ -249,7 +248,7 @@ export default function HeroSection({ onEnter, hasEntered }) {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.25 }}
           >
-            ✨ 5 December Edition · World&apos;s Most Annoying Sister Presents ✨
+            ✨ 5 December · Made by your Puju ✨
           </motion.div>
 
           <motion.h1
@@ -267,7 +266,7 @@ export default function HeroSection({ onEnter, hasEntered }) {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.42 }}
           >
-            So, Mr. Drama King... don&apos;t act surprised. You know your sister is never capable of doing anything normally. 😂❤️
+            Okay, don&apos;t act cool right now. You already know I was never going to send just a normal Happy Birthday text 😂❤️
           </motion.p>
 
           <motion.div
@@ -277,15 +276,15 @@ export default function HeroSection({ onEnter, hasEntered }) {
             transition={{ delay: 0.52 }}
           >
             <p>
-              This little world is made just for you, by your <strong>Puju</strong>. Your{' '}
+              Made this little page just for you, from your <strong>Puju</strong> — your{' '}
               <span className="tag-chip tag-chip--pink">pagal</span>,{' '}
               <span className="tag-chip tag-chip--peach">masti khor</span>,{' '}
-              <span className="tag-chip tag-chip--lavender">nakhrebaaz</span>, drama-baaz sister who fights with you, irritates you, pulls your leg, makes random demands and somehow loves you more than she ever says.
+              <span className="tag-chip tag-chip--lavender">nakhrebaaz</span> sister who argues with you, pulls your leg, bothers you nonstop, and still cares way more than she admits.
             </p>
             <p>
-              You might be <span className="tag-chip tag-chip--yellow">my favourite headache</span> and{' '}
-              <span className="tag-chip tag-chip--blue">my forever partner in chaos</span>, annoying yet totally irreplaceable — the one I fight with and still love the most.{' '}
-              <strong>My brother, my safe place.</strong> So I made this little corner of the internet just for us: a little bit of our fights, our masti, our memories, our nonsense and a whole lot of love.
+              As annoying as you are, you&apos;re still <span className="tag-chip tag-chip--yellow">my pagal bhai</span> and{' '}
+              <span className="tag-chip tag-chip--blue">my comfort person</span> — the one I fight with over nothing and run to first when it matters.{' '}
+              So here is a small corner with our fights, our masti, our pictures, and all the things I usually skip saying out loud.
             </p>
           </motion.div>
 
@@ -295,7 +294,7 @@ export default function HeroSection({ onEnter, hasEntered }) {
             animate={{ opacity: 1 }}
             transition={{ delay: 0.62 }}
           >
-            Now stop acting cool and enter. I know you&apos;re smiling already. 😂❤️
+            Go on, tap the button below. Let&apos;s see if you don&apos;t smile 😂❤️
           </motion.p>
 
           <motion.div
@@ -305,7 +304,7 @@ export default function HeroSection({ onEnter, hasEntered }) {
             transition={{ delay: 0.7 }}
           >
             <strong>From your Puju,</strong>
-            <span>Your permanently annoying sister — who never behaves normally. 🎀</span>
+            <span>who is definitely going to keep bothering you forever 🎀</span>
           </motion.div>
 
           <motion.div
@@ -321,9 +320,9 @@ export default function HeroSection({ onEnter, hasEntered }) {
               whileHover={{ scale: 1.05, y: -3 }}
               whileTap={{ scale: 0.96 }}
             >
-              <span>{hasEntered ? 'Jump to Birthday Surprise 🎉' : 'Enter Our Little World ✨'}</span>
+              <span>{hasEntered ? 'Open Birthday Section 🎉' : 'Take a Look Inside ✨'}</span>
             </motion.button>
-            <span className="hero__hint">Tap any floating card around the page for Puju&apos;s secret comments 👀</span>
+            <span className="hero__hint">Tap any photo card around the screen for Puju&apos;s side notes 👀</span>
           </motion.div>
         </motion.div>
 

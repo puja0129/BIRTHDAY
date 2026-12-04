@@ -126,15 +126,15 @@ function CakeScene({ candlesOut }) {
 
 const FINAL_TEXTS = [
   "After all our fights...",
-  "All our stupid arguments...",
-  "All the random bakbak and food drama...",
-  "All those moments we probably never thought were special...",
-  "Somehow, they became my favourite memories.",
+  "All those pointless arguments...",
+  "All the random bakbak and food checks...",
+  "All the ordinary moments we never made a big deal about...",
+  "Somehow, those ended up being my favourite memories.",
 ]
 
 export default function BirthdaySection() {
-  const { getSectionOrFallback, items: allUploaded } = useMedia()
-  const birthdayUploads = getSectionOrFallback('birthday', 6, 1, 'photo')
+  const { getSectionOrFallback } = useMedia()
+  const birthdayUploads = getSectionOrFallback('birthday', 6, 0, 'photo')
 
   const [candlesOut, setCandlesOut]     = useState(false)
   const [showFinal, setShowFinal]       = useState(false)
@@ -159,9 +159,7 @@ export default function BirthdaySection() {
     }))
   }, [])
 
-  const montagePool = useMemo(() => {
-    return birthdayUploads.length > 0 ? birthdayUploads : allUploaded
-  }, [birthdayUploads, allUploaded])
+  const montagePool = useMemo(() => birthdayUploads, [birthdayUploads])
 
   useEffect(() => {
     if (!montageOpen || !montagePlay || montagePool.length <= 1) return
@@ -313,13 +311,13 @@ export default function BirthdaySection() {
                     Happy Birthday, Mahir. ❤️
                   </motion.h2>
                   <p className="birthday-final__sub">
-                    To my Drama King &amp; forever partner in chaos — my favourite headache.
+                    For my Bhailuu Bhai, from the sister who never stops teasing you.
                   </p>
                   <p className="birthday-final__closer">
-                    Stay happy. Stay crazy. And never change the person you are.
+                    Stay happy, stay crazy, and please stay just like this.
                   </p>
                   <div className="birthday-final__tagline font-hand">
-                    — From your Puju (your permanently annoying sister) 😂❤️
+                    From your Puju 😂❤️
                   </div>
 
                   {montagePool.length > 0 && (
@@ -372,7 +370,7 @@ export default function BirthdaySection() {
               viewport={{ once: true, amount: 0.15 }}
               transition={{ duration: 0.7 }}
             >
-              <span className="before-leave__eyebrow">🌙 Last Stop Before You Close This</span>
+              <span className="before-leave__eyebrow">🌙 One Last Thing Before You Close This</span>
               <h3 className="before-leave__title">{BEFORE_YOU_LEAVE.title}</h3>
               <div className="before-leave__lines">
                 {BEFORE_YOU_LEAVE.lines.map((line, i) => (
@@ -414,7 +412,7 @@ export default function BirthdaySection() {
                     animate={{ opacity: 1, y: 0 }}
                   >
                     <p className="font-hand">{BEFORE_YOU_LEAVE.hugMessage}</p>
-                    <small>Virtual hugs claimed today: {hugCount} {hugCount >= 3 ? '(clingy 😂❤️)' : '🤍'}</small>
+                    <small>Hugs sent today: {hugCount} {hugCount >= 3 ? '(extra hugs today 😂❤️)' : '🤍'}</small>
                   </motion.div>
                 )}
               </div>

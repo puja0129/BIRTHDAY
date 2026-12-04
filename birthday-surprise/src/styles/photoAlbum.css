@@ -90,6 +90,16 @@
   padding: 0.75rem 0.35rem;
 }
 
+.album-masonry--n1 {
+  column-count: 1 !important;
+  max-width: 390px !important;
+}
+
+.album-masonry--n2 {
+  column-count: 2 !important;
+  max-width: 720px !important;
+}
+
 .album-card {
   break-inside: avoid;
   position: relative;

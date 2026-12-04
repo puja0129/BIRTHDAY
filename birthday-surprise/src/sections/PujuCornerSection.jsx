@@ -30,11 +30,11 @@ export default function PujuCornerSection() {
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.65 }}
         >
-          <span className="section-eyebrow">Random Triggers 😂❤️</span>
+          <span className="section-eyebrow">Little Triggers 😂❤️</span>
           <h2>Things That Randomly Remind Me of You</h2>
           <div className="divider-glow" />
           <p className="section-subtitle">
-            Tap any little token to see why my brain immediately blames it on you.
+            Tap any item below to see why my mind immediately goes to you.
           </p>
         </motion.div>
 
@@ -134,7 +134,7 @@ export default function PujuCornerSection() {
           >
             <h3 className="promise-wall__title">📌 Puju&apos;s Promise Wall</h3>
             <p className="promise-wall__sub">
-              Mix of genuine sibling promises &amp; questionable ones — tap any sticky note to stamp it!
+              Some real promises and a few teasing ones, tap any note to sign it.
             </p>
 
             <div className="promise-grid">

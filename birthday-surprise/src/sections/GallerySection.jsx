@@ -39,13 +39,13 @@ const COLLECTION_CONFIGS = [
     layoutKind: 'stack',
     categoryKey: 'Fights & Drama',
     fallbackId: 'p2',
-    title: 'No Angry Faces Allowed',
-    badge: '😒 Drama Club',
+    title: 'Acting Serious',
+    badge: '😒 Fighting Mode',
     sticker: '🌟',
     accent: '#9a7ee0',
     bg: 'linear-gradient(155deg, #f8f5ff 0%, #ebe2ff 100%)',
     tape: '#d5c2ff',
-    fallbackNote: "The look when we're pretending we're not angry. 😒",
+    fallbackNote: 'Trying not to laugh while acting angry 😒',
     fallbackEmoji: '😒',
   },
   {
@@ -53,13 +53,13 @@ const COLLECTION_CONFIGS = [
     layoutKind: 'filmstrip',
     categoryKey: 'Funny & Chaotic',
     fallbackId: 'p3',
-    title: 'Caught Laughing For Once',
-    badge: '😂 Rare Proof',
+    title: 'Caught Smiling',
+    badge: '😂 Rare Frame',
     sticker: '🎞️',
     accent: '#dda82e',
     bg: 'linear-gradient(155deg, #fffdf0 0%, #fff2c2 100%)',
     tape: '#ffe394',
-    fallbackNote: 'Actually laughing for once. Proof.',
+    fallbackNote: 'Actually smiling together for once 😂',
     fallbackEmoji: '😂',
   },
   {
@@ -67,13 +67,13 @@ const COLLECTION_CONFIGS = [
     layoutKind: 'postcard',
     categoryKey: 'Sweet & Soft',
     fallbackId: 'p4',
-    title: 'Quiet Good Memories',
+    title: 'Quiet Days',
     badge: '🌅 Postcard',
     sticker: '✈️',
     accent: '#4ca3dd',
     bg: 'linear-gradient(155deg, #f2faff 0%, #def2ff 100%)',
     tape: '#b4e7ff',
-    fallbackNote: 'A quiet day that became a good memory.',
+    fallbackNote: 'A quiet day I still like looking back at.',
     fallbackEmoji: '🌅',
   },
   {
@@ -81,13 +81,13 @@ const COLLECTION_CONFIGS = [
     layoutKind: 'collage',
     categoryKey: 'Childhood & Old',
     fallbackId: 'p5',
-    title: 'Same-Place Survivors',
-    badge: '✌️ Chaos Duo',
+    title: 'No Fighting For 5 Mins',
+    badge: '✌️ Same Frame',
     sticker: '🍀',
     accent: '#45b683',
     bg: 'linear-gradient(155deg, #f2fff8 0%, #daf7e8 100%)',
     tape: '#a8ebd0',
-    fallbackNote: 'Proof we can survive being in the same place. 😂',
+    fallbackNote: 'Surviving five minutes without arguing 😂',
     fallbackEmoji: '✌️',
   },
   {
@@ -95,13 +95,13 @@ const COLLECTION_CONFIGS = [
     layoutKind: 'journal',
     categoryKey: 'Uncategorized',
     fallbackId: 'p6',
-    title: 'Better Without Words',
+    title: 'No Caption Needed',
     badge: '💫 Keepsake',
     sticker: '🫶',
     accent: '#ee8760',
     bg: 'linear-gradient(155deg, #fff8f3 0%, #ffe6d6 100%)',
     tape: '#ffcab0',
-    fallbackNote: 'Some moments are better without explanation.',
+    fallbackNote: 'No caption needed for this one 💫',
     fallbackEmoji: '💫',
   },
 ]
@@ -570,8 +570,8 @@ function ScrapbookPhotoCard({ item, index, mode, onOpen }) {
 }
 
 export default function GallerySection() {
-  const { getSection, sectionLayouts, setSectionLayout } = useMedia()
-  const uploadedPhotos = getSection('gallery')
+  const { getSectionOrFallback, sectionLayouts, setSectionLayout } = useMedia()
+  const uploadedPhotos = getSectionOrFallback('gallery', 60, 0, 'photo')
   const [viewMode, setViewMode]           = useState('collections')
   const [lightboxIndex, setLightboxIndex] = useState(null)
   const prevLayoutRef                     = useRef(sectionLayouts?.gallery)
@@ -591,9 +591,28 @@ export default function GallerySection() {
     return combined.length > 0 ? combined : GALLERY_PHOTOS
   }, [uploadedPhotos])
 
-  const { buckets, lightboxItems } = useMemo(() => {
+  const { visibleBuckets, lightboxItems } = useMemo(() => {
     const staticWithImages = GALLERY_PHOTOS.filter(p => p.src).map(p => ({ ...p, type: 'photo', url: p.src }))
-    return buildCuratedCollections(uploadedPhotos, staticWithImages)
+    const { buckets: rawBuckets } = buildCuratedCollections(uploadedPhotos, staticWithImages)
+    const hasRealPhotos = uploadedPhotos.length > 0 || staticWithImages.length > 0
+    const filtered = hasRealPhotos ? rawBuckets.filter(b => b.photos.length > 0) : rawBuckets
+
+    const flat = []
+    const reindexed = filtered.map(b => {
+      if (b.photos.length > 0) {
+        const mappedPhotos = b.photos.map(item => {
+          const globalIdx = flat.length
+          flat.push({ ...item, collectionTitle: b.title, collectionBadge: b.badge })
+          return { ...item, _globalIdx: globalIdx }
+        })
+        return { ...b, photos: mappedPhotos }
+      }
+      const globalIdx = flat.length
+      flat.push(b.fallbackItem)
+      return { ...b, fallbackItem: { ...b.fallbackItem, _globalIdx: globalIdx } }
+    })
+
+    return { visibleBuckets: reindexed, lightboxItems: flat }
   }, [uploadedPhotos])
 
   const activeList = viewMode === 'collections' ? lightboxItems : allItems
@@ -656,8 +675,8 @@ export default function GallerySection() {
 
         <SectionDropZone sectionId="gallery" label="Photo Polaroids">
           {viewMode === 'collections' ? (
-            <div className="collections-board-grid">
-              {buckets.map((col, idx) => (
+            <div className={`collections-board-grid ${visibleBuckets.length === 1 ? 'collections-board-grid--n1' : visibleBuckets.length % 2 === 1 ? 'collections-board-grid--odd' : ''}`}>
+              {visibleBuckets.map((col, idx) => (
                 <motion.section
                   key={col.id}
                   className={`collection-board collection-board--${col.layoutKind}`}
@@ -701,7 +720,7 @@ export default function GallerySection() {
               ))}
             </div>
           ) : (
-            <div className={`gallery-grid gallery-grid--${viewMode}`}>
+            <div className={`gallery-grid gallery-grid--${viewMode} ${allItems.length === 1 ? 'gallery-grid--count1' : allItems.length === 2 ? 'gallery-grid--count2' : ''}`}>
               {allItems.map((item, i) => (
                 <ScrapbookPhotoCard
                   key={item.id}

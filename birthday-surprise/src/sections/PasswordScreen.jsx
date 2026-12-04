@@ -67,7 +67,7 @@ export default function PasswordScreen({ onUnlock }) {
           Unlock Surprise ✨
         </button>
         <p className="password-note">
-          Frontend privacy gate only — just keeps casual visitors out.
+          Just a small lock so only Mahir opens this.
         </p>
       </motion.div>
     </motion.div>

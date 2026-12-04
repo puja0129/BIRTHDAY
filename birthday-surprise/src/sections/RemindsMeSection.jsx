@@ -74,11 +74,11 @@ export default function RemindsMeSection() {
       title: draft.title.trim(),
       accent: '#e86f9c',
       tint: '#fff1f7',
-      teaser: 'Pinned by Puju 🤍',
+      teaser: 'Added by Puju 🤍',
       memory: draft.memory.trim(),
-      surpriseTitle: 'Personal Surprise ✨',
-      surpriseNote: draft.surpriseNote.trim() || 'Every random little thing somehow leads straight back to you, Mahir ❤️',
-      reactionLabel: 'Permanent Trigger 😂🤍',
+      surpriseTitle: 'Little Note ✨',
+      surpriseNote: draft.surpriseNote.trim() || 'Somehow every random thing makes me think of you, Mahir ❤️',
+      reactionLabel: 'Always reminds me 😂🤍',
     }
     setCustomItems(prev => [...prev, nextItem])
     setSelectedId(nextItem.id)
@@ -102,11 +102,11 @@ export default function RemindsMeSection() {
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.65 }}
         >
-          <span className="section-eyebrow">Little Brain Triggers &amp; Keepsakes 🤍</span>
+          <span className="section-eyebrow">Little Reminders 🤍</span>
           <h2>Things That Remind Me of You</h2>
           <div className="divider-glow" />
           <p className="section-subtitle">
-            Everyday objects, songs, habits, and random words that secretly shout &ldquo;Mahir!&rdquo; in my head — click any keepsake to reveal a surprise inside.
+            Everyday habits, songs, words, and little things that make me think of you right away. Tap any card to open a hidden note.
           </p>
         </motion.div>
 
@@ -281,7 +281,7 @@ export default function RemindsMeSection() {
                   required
                   value={draft.title}
                   onChange={e => setDraft(d => ({ ...d, title: e.target.value }))}
-                  placeholder="e.g. Cold Coffee / Night Rides"
+                  placeholder="e.g. Funny Reels / 'Oyy Sun' Texts"
                 />
               </label>
               <label className="bs-field">
@@ -291,21 +291,21 @@ export default function RemindsMeSection() {
                   required
                   value={draft.memory}
                   onChange={e => setDraft(d => ({ ...d, memory: e.target.value }))}
-                  placeholder="Write the funny story or feeling..."
+                  placeholder="Write the funny story or memory..."
                 />
               </label>
               <label className="bs-field">
-                <span>Secret Surprise Line (optional)</span>
+                <span>Little Note Inside (optional)</span>
                 <input
                   type="text"
                   value={draft.surpriseNote}
                   onChange={e => setDraft(d => ({ ...d, surpriseNote: e.target.value }))}
-                  placeholder="Hidden confession unlocked when clicked..."
+                  placeholder="Optional hidden note shown when opened..."
                 />
               </label>
               <div className="bs-modal__actions">
                 <button type="button" className="btn-pastel" onClick={() => setAdding(false)}>Cancel</button>
-                <button type="submit" className="btn-cinematic">Pin Keepsake ✨</button>
+                <button type="submit" className="btn-cinematic">Add Reminder ✨</button>
               </div>
             </motion.form>
           </motion.div>

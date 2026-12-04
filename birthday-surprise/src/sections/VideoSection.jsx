@@ -51,9 +51,8 @@ function VideoThumb({ video, index, onClick, isMediaItem }) {
 }
 
 export default function VideoSection() {
-  const { getSection } = useMedia()
-  const uploadedVideos = getSection('videos')
-  const galleryFallback = getSection('gallery')
+  const { getSectionOrFallback } = useMedia()
+  const uploadedVideos = getSectionOrFallback('videos', 30, 0, 'video')
   const [activeVideo, setActiveVideo] = useState(null)
   const [montageOpen, setMontageOpen] = useState(false)
   const [montageIdx, setMontageIdx]   = useState(0)
@@ -73,11 +72,8 @@ export default function VideoSection() {
 
   const playableItems = useMemo(() => {
     const statics = VIDEOS.filter(v => v.src).map(v => ({ ...v, url: v.src, type: 'video' }))
-    if (uploadedVideos.length > 0 || statics.length > 0) {
-      return [...uploadedVideos, ...statics]
-    }
-    return galleryFallback
-  }, [uploadedVideos, galleryFallback])
+    return [...uploadedVideos, ...statics]
+  }, [uploadedVideos])
 
   // Auto-advance photo slides in Memory Montage when playing
   useEffect(() => {
@@ -136,7 +132,7 @@ export default function VideoSection() {
           </div>
         )}
 
-        <SectionDropZone sectionId="videos" label="Video Madness">
+        <SectionDropZone sectionId="videos" label="Our Videos">
           <div className="video-grid">
             {displayList.map((item, i) => (
               <VideoThumb

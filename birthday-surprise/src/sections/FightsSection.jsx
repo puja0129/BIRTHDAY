@@ -158,18 +158,18 @@ export default function FightsSection() {
                 animate={{ opacity: 1, scale: 1 }}
               >
                 <p className="peace-message__text font-serif">
-                  &ldquo;Fighting is temporary. Irritating each other is permanent. 😂&rdquo;
+                  &ldquo;Arguing is temporary. Poking each other is permanent 😂&rdquo;
                 </p>
-                <p className="peace-message__sub">— Every single time, without fail.</p>
+                <p className="peace-message__sub">Every single time without fail</p>
               </motion.div>
             )}
           </AnimatePresence>
 
           {/* Drama reveal */}
           <div className="drama-section">
-            <p className="drama-label">The ultimate question we never settled:</p>
-            <h3 className="font-serif fights-drama-title">Who is more dramatic?</h3>
-            <p className="drama-hint">Mahir vs. Puju — tap to see the honest verdict.</p>
+            <p className="drama-label">One question we still argue about:</p>
+            <h3 className="font-serif fights-drama-title">Who brings more drama?</h3>
+            <p className="drama-hint">Mahir vs Puju — tap for the honest answer.</p>
             <motion.button
               type="button"
               className="fight-btn fight-btn--drama"

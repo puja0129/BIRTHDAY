@@ -195,6 +195,24 @@
 
 .om-collage-stack--n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; }
 
+.om-collage-single {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.35rem 0;
+}
+
+.om-collage-single .om-collage-frame {
+  width: 100%;
+  max-width: 340px;
+  margin-top: 0;
+}
+
+.om-sticky-quote--left {
+  margin-top: auto;
+}
+
 .om-sticky-quote {
   margin-top: auto;
   display: flex;

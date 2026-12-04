@@ -149,8 +149,8 @@ function LetterChapter() {
 }
 
 function ChapterModal({ chapter, onClose }) {
-  const { getSection } = useMedia()
-  const photos = getSection(chapter?.id)
+  const { getSectionOrFallback } = useMedia()
+  const photos = getSectionOrFallback(chapter?.id, 24)
 
   useEffect(() => {
     if (!chapter) return
