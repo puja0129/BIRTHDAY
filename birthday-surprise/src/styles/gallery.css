@@ -153,37 +153,33 @@
   justify-content: center;
 }
 
-/* Shared clean media fitting inside collection frames (balanced & unstretched) */
+/* Shared clean media fitting inside collection frames (uncropped & unstretched) */
 .col-media-box {
   width: 100%;
+  min-height: 112px;
   overflow: hidden;
   border-radius: 9px;
   background: #fff9f5;
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 4px;
 }
 
-.col-media-box--balanced {
-  aspect-ratio: 4 / 3.8;
-}
-
-.col-media-box--portrait {
-  aspect-ratio: 4 / 4.2;
-}
-
-.col-media-box--postcard {
-  aspect-ratio: 4 / 3.6;
-}
-
+.col-media-box--balanced,
+.col-media-box--portrait,
+.col-media-box--postcard,
 .col-media-box--collage {
-  aspect-ratio: 4 / 3.4;
+  aspect-ratio: auto;
 }
 
 .col-media-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 235px;
+  object-fit: contain;
+  border-radius: 7px;
   display: block;
 }
 
@@ -306,7 +302,7 @@
 
 .col-stack-deck {
   position: relative;
-  width: 225px;
+  width: 245px;
   max-width: calc(100% - 28px);
   padding: 0.4rem 0;
 }
@@ -314,21 +310,28 @@
 .col-stack-ghost {
   position: absolute;
   inset: 0.4rem 0;
-  background: #ffffff;
+  background: #fff9f5;
   padding: 7px 7px 26px;
   border-radius: 14px;
   box-shadow: 0 8px 22px rgba(107, 68, 92, 0.14);
   overflow: hidden;
   pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .col-stack-ghost img,
 .col-stack-ghost video {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   border-radius: 8px;
   opacity: 0.72;
+}
+
+.col-stack-front .col-media-img {
+  max-height: 275px;
 }
 
 .col-stack-ghost--back1 { transform: rotate(6deg) translate(10px, 4px); z-index: 1; }
@@ -494,13 +497,21 @@
   width: 100%;
 }
 
+.col-postcard__main-frame .col-media-img {
+  max-height: 265px;
+}
+
 .col-postcard__thumb {
-  width: 58px;
-  height: 58px;
+  width: 64px;
+  height: 64px;
   border: 2px solid #ffffff;
   border-radius: 8px;
   overflow: hidden;
-  padding: 0;
+  padding: 2px;
+  background: #fff8f5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
   box-shadow: 0 4px 10px rgba(45, 26, 20, 0.12);
 }
@@ -508,7 +519,8 @@
 .col-postcard__thumb img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+  border-radius: 6px;
   display: block;
 }
 
@@ -549,6 +561,10 @@
   flex-direction: column;
 }
 
+.col-collage-tile .col-media-img {
+  max-height: 185px;
+}
+
 .col-collage-tile--hero {
   grid-row: span 2;
 }
@@ -557,6 +573,10 @@
   aspect-ratio: auto;
   flex: 1 1 auto;
   min-height: 220px;
+}
+
+.col-collage-tile--hero .col-media-img {
+  max-height: 350px;
 }
 
 .col-collage-cap {
@@ -750,16 +770,21 @@
 }
 
 .gallery-photo {
-  width: 100%;
-  aspect-ratio: 1;
-  object-fit: cover;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 295px;
+  object-fit: contain;
   display: block;
+  margin: auto;
   border-radius: 8px;
+  background: #fff9f5;
 }
 
 .gallery-grid--masonry .gallery-photo {
   aspect-ratio: auto;
-  max-height: 360px;
+  max-height: 390px;
+  margin: 0 auto;
 }
 
 .gallery-placeholder {
@@ -809,18 +834,23 @@
 .gallery-lightbox-inner {
   background: #ffffff;
   border-radius: 20px;
-  overflow: hidden;
-  max-width: 680px;
-  width: 92%;
+  overflow-y: auto;
+  max-width: min(92vw, 760px);
+  width: auto;
+  min-width: min(88vw, 320px);
+  max-height: 92svh;
   position: relative;
   box-shadow: 0 24px 80px rgba(45, 26, 20, 0.35);
 }
 
 .gallery-lightbox-img {
-  width: 100%;
-  max-height: 64vh;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 68svh;
   object-fit: contain;
   display: block;
+  margin: 0 auto;
   background: #fff8f5;
 }
 
@@ -907,6 +937,8 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1.25rem 0.9rem;
   }
+  .col-media-img { max-height: 205px; }
+  .gallery-photo { max-height: 235px; }
   .gallery-grid--freeform .gallery-item { width: calc(50% - 0.6rem); }
   .gallery-grid--masonry { column-count: 1; }
 }

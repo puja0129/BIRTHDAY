@@ -377,7 +377,7 @@
 .hero-polaroid {
   pointer-events: auto;
   position: absolute;
-  width: 175px;
+  width: 184px;
   background: #ffffff;
   border: 1.5px solid rgba(255, 255, 255, 0.96);
   padding: 9px 9px 13px;
@@ -390,11 +390,17 @@
   cursor: pointer;
 }
 
-.hero-polaroid--1 { top: 4%;    left: 2%;  transform: rotate(-7deg); }
-.hero-polaroid--2 { top: 4%;    right: 2%; transform: rotate(6deg); }
-.hero-polaroid--3 { top: 44%;   left: 1%;  transform: rotate(5deg); }
-.hero-polaroid--4 { top: 45%;   right: 1%; transform: rotate(-6deg); }
-.hero-polaroid--5 { bottom: 2%; left: 4%;  transform: rotate(-4deg); }
+.hero-polaroid--1 { top: 1%;    left: 2%;   transform: rotate(-7deg); }
+.hero-polaroid--2 { top: 5%;    right: 2%;  transform: rotate(6deg); }
+.hero-polaroid--3 { top: 34%;   left: 1%;   transform: rotate(5deg); }
+.hero-polaroid--4 { top: 46%;   right: 1.5%; transform: rotate(-6deg); }
+.hero-polaroid--5 { bottom: 1%; left: 3.5%; transform: rotate(-4deg); }
+
+@media (min-width: 1380px) {
+  .hero-polaroid {
+    width: 196px;
+  }
+}
 
 .hero-polaroid__tape {
   position: absolute;
@@ -418,17 +424,22 @@
 
 .hero-polaroid__img-wrap {
   width: 100%;
-  aspect-ratio: 4/3;
+  min-height: 104px;
   border-radius: 10px;
   overflow: hidden;
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
 }
 
 .hero-polaroid__img-wrap img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 175px;
+  object-fit: contain;
+  border-radius: 7px;
   display: block;
 }
 
@@ -500,7 +511,11 @@
     left: auto;
     right: auto;
     bottom: auto;
-    width: 162px;
+    width: 186px;
+  }
+
+  .hero-polaroid__img-wrap img {
+    max-height: 215px;
   }
 
   .hero-polaroid--1,
@@ -531,6 +546,8 @@
   }
   .hero__cards-orbit { gap: 0.78rem; }
   .hero-polaroid { width: calc(50% - 0.42rem); min-width: 0; padding: 7px 7px 11px; }
+  .hero-polaroid__img-wrap { min-height: 92px; }
+  .hero-polaroid__img-wrap img { max-height: 205px; }
   .hero-polaroid__caption { font-size: 0.92rem; }
 }
 

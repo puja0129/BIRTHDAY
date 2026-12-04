@@ -2,7 +2,7 @@ import { useState, useRef, Suspense, useMemo, lazy } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useMedia } from '../context/MediaContext'
 import { HERO_FLOATING_NOTES, GALLERY_PHOTOS } from '../data/content'
-import { SafePhoto } from '../components/SafeMedia'
+import { SafePhoto, getMediaFitStyle } from '../components/SafeMedia'
 import SectionErrorBoundary from '../components/SectionErrorBoundary'
 import { useIsMobile, useWebGLSupport } from '../components/DeferredRender'
 import '../styles/hero.css'
@@ -352,7 +352,7 @@ export default function HeroSection({ onEnter, hasEntered }) {
                       priority={idx < 2}
                       fallbackEmoji={note.emoji}
                       fallbackText={note.tag}
-                      style={{ objectPosition: item?.crop?.position || 'center 22%' }}
+                      style={getMediaFitStyle(item)}
                     />
                   ) : (
                     <span className="hero-polaroid__emoji">{note.emoji}</span>

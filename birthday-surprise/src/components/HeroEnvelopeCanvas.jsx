@@ -4,11 +4,11 @@ import { Float } from '@react-three/drei'
 import * as THREE from 'three'
 
 function usePhotoTexture(src) {
-  const [texture, setTexture] = useState(null)
+  const [photoTex, setPhotoTex] = useState({ texture: null, aspect: 1 })
 
   useEffect(() => {
     if (!src) {
-      setTexture(null)
+      setPhotoTex({ texture: null, aspect: 1 })
       return
     }
     let mounted = true
@@ -22,22 +22,14 @@ function usePhotoTexture(src) {
           return
         }
         tex.colorSpace = THREE.SRGBColorSpace
-        if (tex.image?.width && tex.image?.height) {
-          const aspect = tex.image.width / tex.image.height
-          if (aspect > 1) {
-            tex.repeat.set(1 / aspect, 1)
-            tex.offset.set((1 - 1 / aspect) / 2, 0)
-          } else if (aspect < 1) {
-            tex.repeat.set(1, aspect)
-            tex.offset.set(0, (1 - aspect) * 0.65)
-          }
-        }
+        const w = tex.image?.width || 1
+        const h = tex.image?.height || 1
         createdTex = tex
-        setTexture(tex)
+        setPhotoTex({ texture: tex, aspect: w / h })
       },
       undefined,
       () => {
-        if (mounted) setTexture(null)
+        if (mounted) setPhotoTex({ texture: null, aspect: 1 })
       }
     )
     return () => {
@@ -46,7 +38,7 @@ function usePhotoTexture(src) {
     }
   }, [src])
 
-  return texture
+  return photoTex
 }
 
 function PastelEnvelope3D({ unsealed, entering, pointerRef, onToggleEnvelope }) {
@@ -213,7 +205,10 @@ function FluffyCloud3D({ position, scale = 1 }) {
 }
 
 function Floating3DPolaroid({ position, rotation, photoSrc, tintColor }) {
-  const texture = usePhotoTexture(photoSrc)
+  const { texture, aspect } = usePhotoTexture(photoSrc)
+  const maxBox = 0.9
+  const planeW = aspect >= 1 ? maxBox : maxBox * aspect
+  const planeH = aspect >= 1 ? maxBox / aspect : maxBox
 
   return (
     <Float speed={1.45} floatIntensity={0.5} rotationIntensity={0.22}>
@@ -222,14 +217,16 @@ function Floating3DPolaroid({ position, rotation, photoSrc, tintColor }) {
           <boxGeometry args={[1.08, 1.3, 0.04]} />
           <meshStandardMaterial color="#ffffff" roughness={0.6} />
         </mesh>
-        <mesh position={[0, 0.1, 0.025]}>
-          <planeGeometry args={[0.9, 0.9]} />
-          {texture ? (
-            <meshBasicMaterial map={texture} />
-          ) : (
-            <meshStandardMaterial color={tintColor} roughness={0.45} />
-          )}
+        <mesh position={[0, 0.1, 0.023]}>
+          <planeGeometry args={[0.92, 0.92]} />
+          <meshStandardMaterial color={tintColor} roughness={0.5} />
         </mesh>
+        {texture && (
+          <mesh position={[0, 0.1, 0.027]}>
+            <planeGeometry args={[planeW, planeH]} />
+            <meshBasicMaterial map={texture} />
+          </mesh>
+        )}
       </group>
     </Float>
   )

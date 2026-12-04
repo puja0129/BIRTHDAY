@@ -5,7 +5,7 @@ import { OUR_MEMORIES_SPREADS } from '../data/content'
 import { useMedia } from '../context/MediaContext'
 import FloatingDecorations from '../components/FloatingDecorations'
 import SectionDropZone from '../components/SectionDropZone'
-import { SafePhoto, SafeVideo } from '../components/SafeMedia'
+import { SafePhoto, SafeVideo, getMediaFitStyle } from '../components/SafeMedia'
 import '../styles/ourMemories.css'
 import '../styles/dropzone.css'
 
@@ -32,7 +32,7 @@ function MemoryMediaTile({ item, className = '', onClick, playVideoControls = fa
           src={item.url}
           alt={item.caption || item.name || 'Our memory'}
           className="om-media-el"
-          style={{ objectPosition: item.crop?.position || 'center 22%' }}
+          style={getMediaFitStyle(item)}
         />
       )}
       {item.caption && (

@@ -4,7 +4,7 @@ import { TIMELINE_MEMORIES, SECTION_COPY } from '../data/content'
 import { useMedia } from '../context/MediaContext'
 import FloatingDecorations from '../components/FloatingDecorations'
 import SectionDropZone from '../components/SectionDropZone'
-import { SafePhoto, SafeVideo } from '../components/SafeMedia'
+import { SafePhoto, SafeVideo, getMediaFitStyle } from '../components/SafeMedia'
 import '../styles/timeline.css'
 import '../styles/dropzone.css'
 
@@ -42,7 +42,7 @@ function TimelineEntry({ memory, mediaItem, index, onOpenMedia }) {
                 alt={mediaItem?.caption || memory.title}
                 fallbackEmoji={memory.emoji}
                 fallbackText={memory.date}
-                style={{ objectPosition: mediaItem?.crop?.position || 'center 22%' }}
+                style={getMediaFitStyle(mediaItem)}
               />
             )}
             {mediaItem?.caption && (

@@ -6,7 +6,7 @@
  */
 
 const IMAGE_GLOB = import.meta.glob(
-  '/MY/**/*.{jpg,jpeg,png,webp,gif,avif,bmp,jfif,heic,JPG,JPEG,PNG,WEBP,GIF,AVIF,BMP,JFIF,HEIC,Jpg,Jpeg,Png,Webp,Gif}',
+  '/MY/**/*.{jpg,jpeg,png,webp,gif,avif,bmp,jfif,heic,heif,JPG,JPEG,PNG,WEBP,GIF,AVIF,BMP,JFIF,HEIC,HEIF,Jpg,Jpeg,Png,Webp,Gif}',
   { eager: true, query: '?url', import: 'default' }
 )
 
@@ -107,7 +107,7 @@ function buildMediaList(globMap, type, defaultSection) {
       category: type === 'video' ? 'Funny & Chaotic' : 'Special Days',
       section: detected.section,
       layout: type === 'video' ? 'video-card' : 'polaroid',
-      crop: { position: 'center 22%', fit: 'cover' },
+      crop: { position: 'center center', fit: 'contain' },
       tint: PASTEL_TINTS[index % PASTEL_TINTS.length],
       tape: index % 3 === 0 ? 'left' : index % 3 === 1 ? 'right' : 'none',
       order: index,

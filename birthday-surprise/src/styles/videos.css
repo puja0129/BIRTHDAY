@@ -42,15 +42,20 @@
 
 .video-thumb__media-wrap {
   position: relative;
-  height: 195px;
+  height: 255px;
   overflow: hidden;
   background: linear-gradient(135deg, #fff0f5, #eef7ff);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
 }
 
 .video-thumb__img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+  border-radius: 12px;
   display: block;
 }
 

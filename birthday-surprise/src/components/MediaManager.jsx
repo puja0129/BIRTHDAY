@@ -8,7 +8,7 @@ import {
 import { useMedia } from '../context/MediaContext'
 import { MEDIA_CATEGORIES } from '../hooks/useMediaStore'
 import { CHAPTERS } from '../data/content'
-import { SafePhoto } from './SafeMedia'
+import { SafePhoto, getMediaFitStyle } from './SafeMedia'
 import '../styles/mediaManager.css'
 
 export const ALL_SECTIONS = [
@@ -147,7 +147,7 @@ function MediaCard({ item, onRemove, onUpdate, onAssign, onReplace, onDragStartI
   const [category, setCategory] = useState(item.category || 'Uncategorized')
   const [layout, setLayout]     = useState(item.layout || 'polaroid')
   const [cropPos, setCropPos]   = useState(item.crop?.position || 'center center')
-  const [cropFit, setCropFit]   = useState(item.crop?.fit || 'cover')
+  const [cropFit, setCropFit]   = useState(item.cropEdited ? (item.crop?.fit || 'contain') : 'contain')
   const replaceRef = useRef()
 
   const save = () => {
@@ -157,6 +157,7 @@ function MediaCard({ item, onRemove, onUpdate, onAssign, onReplace, onDragStartI
       date,
       category,
       layout,
+      cropEdited: true,
       crop: { position: cropPos, fit: cropFit },
     })
     setEditing(false)
@@ -182,7 +183,7 @@ function MediaCard({ item, onRemove, onUpdate, onAssign, onReplace, onDragStartI
           <video
             src={item.url}
             className="media-card__preview"
-            style={{ objectFit: item.crop?.fit || 'cover', objectPosition: item.crop?.position || 'center' }}
+            style={getMediaFitStyle(item)}
             muted
             preload="none"
           />
@@ -191,7 +192,7 @@ function MediaCard({ item, onRemove, onUpdate, onAssign, onReplace, onDragStartI
             src={item.url}
             alt={item.caption || item.name}
             className="media-card__preview"
-            style={{ objectFit: item.crop?.fit || 'cover', objectPosition: item.crop?.position || 'center' }}
+            style={getMediaFitStyle(item)}
           />
         )}
         <div className="media-card__type-badge">
@@ -231,8 +232,8 @@ function MediaCard({ item, onRemove, onUpdate, onAssign, onReplace, onDragStartI
               {CROP_POSITIONS.map(p => <option key={p.id} value={p.id}>{p.label}</option>)}
             </select>
             <select className="media-edit-input" value={cropFit} onChange={e => setCropFit(e.target.value)}>
-              <option value="cover">Fill Crop</option>
               <option value="contain">Fit Whole</option>
+              <option value="cover">Fill Crop</option>
             </select>
           </div>
           <div className="media-card__actions">
@@ -381,7 +382,7 @@ function SectionView({ section, onPreview }) {
                   src={item.url}
                   alt={item.caption || item.name}
                   className="section-view__thumb"
-                  style={{ objectFit: item.crop?.fit || 'cover', objectPosition: item.crop?.position || 'center' }}
+                  style={getMediaFitStyle(item)}
                 />
               )}
               <p className="section-view__caption">{item.caption || item.title || item.name}</p>

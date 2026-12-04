@@ -1,6 +1,23 @@
 import { useState, useEffect } from 'react'
 
 /**
+ * Returns object-fit / object-position styling that preserves full photos by
+ * default, honoring custom crop only when explicitly edited by the user.
+ */
+export function getMediaFitStyle(item, fallbackFit = 'contain') {
+  if (item?.cropEdited && item?.crop?.fit === 'cover') {
+    return {
+      objectFit: 'cover',
+      objectPosition: item.crop.position || 'center center',
+    }
+  }
+  return {
+    objectFit: fallbackFit,
+    objectPosition: 'center center',
+  }
+}
+
+/**
  * SafePhoto & SafeVideo — Progressive, overflow-safe media components
  * with async decoding, lazy loading, shimmer placeholder, and graceful fallback
  * so unavailable/slow assets never show broken-image icons or collapse cards.

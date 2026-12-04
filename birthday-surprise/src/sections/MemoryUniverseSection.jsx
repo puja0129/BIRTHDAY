@@ -7,7 +7,7 @@ import { GALLERY_PHOTOS, SECTION_COPY } from '../data/content'
 import { useMedia } from '../context/MediaContext'
 import FloatingDecorations from '../components/FloatingDecorations'
 import SectionDropZone from '../components/SectionDropZone'
-import { SafePhoto, SafeVideo } from '../components/SafeMedia'
+import { SafePhoto, SafeVideo, getMediaFitStyle } from '../components/SafeMedia'
 import { NearViewportCanvas, useIsMobile } from '../components/DeferredRender'
 import SectionErrorBoundary from '../components/SectionErrorBoundary'
 import '../styles/memories.css'
@@ -16,11 +16,11 @@ import '../styles/dropzone.css'
 const PASTEL_FRAME_TINTS = ['#ffd6e8', '#e9e0ff', '#d8f0ff', '#fff4c4', '#daf7e8', '#ffe2cf']
 
 function useMemoryTexture(url) {
-  const [texture, setTexture] = useState(null)
+  const [memTex, setMemTex] = useState({ texture: null, aspect: 1 })
 
   useEffect(() => {
     if (!url) {
-      setTexture(null)
+      setMemTex({ texture: null, aspect: 1 })
       return
     }
     let active = true
@@ -34,22 +34,14 @@ function useMemoryTexture(url) {
           return
         }
         tex.colorSpace = THREE.SRGBColorSpace
-        if (tex.image?.width && tex.image?.height) {
-          const aspect = tex.image.width / tex.image.height
-          if (aspect > 1) {
-            tex.repeat.set(1 / aspect, 1)
-            tex.offset.set((1 - 1 / aspect) / 2, 0)
-          } else if (aspect < 1) {
-            tex.repeat.set(1, aspect)
-            tex.offset.set(0, (1 - aspect) * 0.65)
-          }
-        }
+        const w = tex.image?.width || 1
+        const h = tex.image?.height || 1
         createdTex = tex
-        setTexture(tex)
+        setMemTex({ texture: tex, aspect: w / h })
       },
       undefined,
       () => {
-        if (active) setTexture(null)
+        if (active) setMemTex({ texture: null, aspect: 1 })
       }
     )
     return () => {
@@ -58,7 +50,7 @@ function useMemoryTexture(url) {
     }
   }, [url])
 
-  return texture
+  return memTex
 }
 
 function PhotoCard3D({ data, index, total, onClick }) {
@@ -71,8 +63,11 @@ function PhotoCard3D({ data, index, total, onClick }) {
   const [hovered, setHovered] = useState(false)
 
   const photoSrc = data.type === 'video' ? null : (data.url || data.src)
-  const texture  = useMemoryTexture(photoSrc)
+  const { texture, aspect } = useMemoryTexture(photoSrc)
   const pastelTint = data.tint || PASTEL_FRAME_TINTS[index % PASTEL_FRAME_TINTS.length]
+  const maxBox = 1.22
+  const planeW = aspect >= 1 ? maxBox : maxBox * aspect
+  const planeH = aspect >= 1 ? maxBox / aspect : maxBox
 
   useFrame((state, delta) => {
     if (!meshRef.current) return
@@ -100,14 +95,16 @@ function PhotoCard3D({ data, index, total, onClick }) {
         <boxGeometry args={[1.52, 1.82, 0.02]} />
         <meshStandardMaterial color={pastelTint} roughness={0.5} />
       </mesh>
-      <mesh position={[0, 0.12, 0.03]}>
-        <planeGeometry args={[1.22, 1.22]} />
-        {texture ? (
-          <meshBasicMaterial map={texture} />
-        ) : (
-          <meshStandardMaterial color={pastelTint} roughness={0.45} />
-        )}
+      <mesh position={[0, 0.12, 0.028]}>
+        <planeGeometry args={[1.26, 1.26]} />
+        <meshStandardMaterial color={pastelTint} roughness={0.5} />
       </mesh>
+      {texture && (
+        <mesh position={[0, 0.12, 0.034]}>
+          <planeGeometry args={[planeW, planeH]} />
+          <meshBasicMaterial map={texture} />
+        </mesh>
+      )}
       {!texture && (
         <Text position={[0, 0.12, 0.05]} fontSize={0.38} color="#4c372d">
           {data.type === 'video' ? '🎬' : (data.placeholder || '📸')}
@@ -300,7 +297,7 @@ export default function MemoryUniverseSection() {
                     alt={selected[0].caption || 'Memory'}
                     className="lightbox__img"
                     priority
-                    style={{ objectPosition: selected[0].crop?.position || 'center center' }}
+                    style={getMediaFitStyle(selected[0])}
                   />
                 )
               ) : (

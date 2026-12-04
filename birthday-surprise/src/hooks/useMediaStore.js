@@ -183,7 +183,8 @@ function normalizeMetaItem(id, m = {}, blob = null) {
     category:  m.category  || 'Uncategorized',
     section:   m.section   || null,
     layout:    m.layout    || (type === 'video' ? 'video-card' : 'polaroid'),
-    crop:      m.crop      || { position: 'center 22%', fit: 'cover' },
+    crop:       m.crop      || { position: 'center center', fit: 'contain' },
+    cropEdited: Boolean(m.cropEdited),
     order:     typeof m.order === 'number' ? m.order : 999,
     remoteUrl: m.remoteUrl || null,
     builtin:   Boolean(m.builtin),
@@ -209,7 +210,7 @@ export function useMediaStore() {
       .sort((a, b) => a.order - b.order)
   })
   const [loading, setLoading]        = useState(true)
-  const [heicSupported, setHeicSupported] = useState(false)
+  const [decodableHeicIds, setDecodableHeicIds] = useState(() => new Set())
   const [sectionLayouts, setLayouts] = useState(() => loadJSON(LAYOUT_KEY, {
     gallery: 'polaroid',
     videos:  'cards',
@@ -258,6 +259,7 @@ export function useMediaStore() {
         tape:            it.tape || undefined,
         layout:          it.layout,
         crop:            it.crop,
+        cropEdited:      Boolean(it.cropEdited),
         order:           it.order,
         remoteUrl:       it.remoteUrl || null,
         builtin:         Boolean(it.builtin),
@@ -349,16 +351,33 @@ export function useMediaStore() {
         loaded.sort((a, b) => a.order - b.order)
         if (active) setItems(loaded)
 
-        // Probe browser HEIC decoding once (Safari decodes .HEIC natively; Windows Chrome/Edge/Firefox do not)
-        const sampleHeic = loaded.find(it => it.type === 'photo' && isHeicEntry(it) && (it.blob || it.url))
-        const canDecodeHeic = sampleHeic ? await probeImageDecode(sampleHeic.url) : false
-        if (active) setHeicSupported(canDecodeHeic)
+        // Probe un-twinned .HEIC/.HEIF entries individually so Safari HEICs AND
+        // JPEG-encoded files saved with a .HEIC extension both render cleanly.
+        const stripExt = (n = '') => String(n).replace(/\.[^/.]+$/, '').trim().toLowerCase()
+        const webStems = new Set(
+          loaded
+            .filter(it => it.type === 'photo' && !isHeicEntry(it))
+            .map(it => stripExt(it.name || it.sourcePath || ''))
+            .filter(Boolean)
+        )
+        const untwinnedHeics = loaded.filter(it => {
+          if (it.type !== 'photo' || !isHeicEntry(it) || !(it.blob || it.url)) return false
+          const stem = stripExt(it.name || it.sourcePath || '')
+          return !stem || !webStems.has(stem)
+        })
+        const heicOkIds = new Set()
+        await Promise.all(
+          untwinnedHeics.map(async (it) => {
+            if (await probeImageDecode(it.url)) heicOkIds.add(it.id)
+          })
+        )
+        if (active) setDecodableHeicIds(heicOkIds)
 
         // Compute exact SHA-256 content hashes for decodable photos so identical files never repeat
         const hashable = loaded.filter(it =>
           it.type === 'photo' &&
           (it.blob || it.url) &&
-          (!isHeicEntry(it) || canDecodeHeic)
+          (!isHeicEntry(it) || heicOkIds.has(it.id))
         )
         const hashUpdates = new Map()
         for (let i = 0; i < hashable.length; i += 4) {
@@ -421,7 +440,7 @@ export function useMediaStore() {
         section: targetSection,
         userAssigned: Boolean(targetSection),
         layout: type === 'video' ? 'video-card' : 'polaroid',
-        crop: { position: 'center 22%', fit: 'cover' },
+        crop: { position: 'center center', fit: 'contain' },
         order: baseOrder++,
         remoteUrl,
       }, file)
@@ -682,11 +701,11 @@ export function useMediaStore() {
     )
     return items.filter(it => {
       if (it.type !== 'photo' || !isHeicEntry(it)) return true
-      if (!heicSupported) return false
       const stem = stripExt(it.name || it.sourcePath || '')
-      return !stem || !webStems.has(stem)
+      if (stem && webStems.has(stem)) return false
+      return decodableHeicIds.has(it.id)
     })
-  }, [items, heicSupported])
+  }, [items, decodableHeicIds])
   const skippedHeicCount = Math.max(
     0,
     items.filter(it => it.type === 'photo' && isHeicEntry(it) && !usableItems.some(u => u.id === it.id)).length

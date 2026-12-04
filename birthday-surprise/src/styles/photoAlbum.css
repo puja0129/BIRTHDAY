@@ -148,11 +148,17 @@
   border-radius: 10px;
   overflow: hidden;
   background: #fff9f5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .album-card__img {
-  width: 100%;
+  width: auto;
+  max-width: 100%;
   height: auto;
+  max-height: 460px;
+  object-fit: contain;
   display: block;
   border-radius: 10px;
 }
@@ -262,10 +268,11 @@
   background: #ffffff;
   border: 2px solid rgba(255, 255, 255, 0.96);
   border-radius: 22px;
-  overflow: hidden;
+  overflow-y: auto;
   max-width: min(92vw, 760px);
   width: auto;
-  min-width: min(88vw, 340px);
+  min-width: min(88vw, 320px);
+  max-height: 92svh;
   box-shadow: 0 26px 80px rgba(45, 26, 20, 0.35);
   display: flex;
   flex-direction: column;

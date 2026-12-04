@@ -5,7 +5,7 @@ import { GALLERY_PHOTOS, SECTION_COPY } from '../data/content'
 import { useMedia } from '../context/MediaContext'
 import FloatingDecorations from '../components/FloatingDecorations'
 import SectionDropZone from '../components/SectionDropZone'
-import { SafePhoto, SafeVideo } from '../components/SafeMedia'
+import { SafePhoto, SafeVideo, getMediaFitStyle } from '../components/SafeMedia'
 import '../styles/gallery.css'
 import '../styles/dropzone.css'
 
@@ -195,10 +195,7 @@ function PhotoFrameMedia({ photo, fallbackEmoji, hintText }) {
       <SafeVideo
         src={src}
         className="col-media-img"
-        style={{
-          objectFit: photo.crop?.fit || 'cover',
-          objectPosition: photo.crop?.position || 'center 22%',
-        }}
+        style={getMediaFitStyle(photo)}
         muted
         fallbackEmoji={fallbackEmoji || '🎬'}
         fallbackText={hintText || 'Video unavailable'}
@@ -212,10 +209,7 @@ function PhotoFrameMedia({ photo, fallbackEmoji, hintText }) {
       className="col-media-img"
       fallbackEmoji={fallbackEmoji || '📸'}
       fallbackText={hintText || 'Photo unavailable'}
-      style={{
-        objectFit: photo.crop?.fit || 'cover',
-        objectPosition: photo.crop?.position || 'center 22%',
-      }}
+      style={getMediaFitStyle(photo)}
     />
   )
 }
@@ -532,10 +526,7 @@ function ScrapbookPhotoCard({ item, index, mode, onOpen }) {
             <SafeVideo
               src={src}
               className="gallery-photo"
-              style={{
-                objectFit: item.crop?.fit || 'cover',
-                objectPosition: item.crop?.position || 'center 22%',
-              }}
+              style={getMediaFitStyle(item)}
               muted
             />
           ) : (
@@ -544,10 +535,7 @@ function ScrapbookPhotoCard({ item, index, mode, onOpen }) {
               alt={item.caption || item.name || 'Memory'}
               className="gallery-photo"
               fallbackEmoji={item.placeholder || '📸'}
-              style={{
-                objectFit: item.crop?.fit || 'cover',
-                objectPosition: item.crop?.position || 'center 22%',
-              }}
+              style={getMediaFitStyle(item)}
             />
           )
         ) : (

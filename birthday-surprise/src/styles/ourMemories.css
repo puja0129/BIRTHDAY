@@ -168,16 +168,27 @@
 .om-media-tile {
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 0.35rem;
 }
 
 .om-media-el {
-  width: 100%;
-  aspect-ratio: 4 / 3.1;
-  object-fit: cover;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 270px;
+  object-fit: contain;
   border-radius: 8px;
   display: block;
   background: #fff8f5;
+}
+
+.om-collage-stack--n2 .om-media-el {
+  max-height: 230px;
+}
+
+.om-collage-single .om-media-el {
+  max-height: 320px;
 }
 
 .om-media-cap {
@@ -373,7 +384,11 @@
   border-radius: 10px;
   border: 2px solid transparent;
   overflow: hidden;
-  padding: 0;
+  padding: 2px;
+  background: #fff8f5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
   opacity: 0.68;
 }
@@ -387,7 +402,8 @@
 .om-thumb video {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+  border-radius: 7px;
   display: block;
 }
 

@@ -481,6 +481,18 @@ async function main() {
 
   let remaining = pending
 
+  // Copy any JPEG-encoded photos that happen to carry a .heic/.HEIC extension
+  const jfifDisguised = remaining.filter((item) => isValidJpeg(item.src))
+  for (const item of jfifDisguised) {
+    try {
+      fs.copyFileSync(item.src, item.dest)
+      if (isValidJpeg(item.dest)) {
+        console.log(`[JPEG copy] ${item.relSrc} -> converted/${item.destName}`)
+      }
+    } catch {}
+  }
+  remaining = remaining.filter((item) => !isValidJpeg(item.dest))
+
   const magickExe = findMagick()
   if (magickExe && remaining.length > 0) {
     console.log(`Trying ImageMagick (${magickExe})...`)
